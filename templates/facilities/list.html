@@ -31,6 +31,7 @@
         {% if f.hours %}<p class="facility-hours">{{ f.hours }}</p>{% endif %}
         <div class="facility-tags">{% for c in f.categories.all %}<span>{{ c.name }}</span>{% endfor %}</div>
         <a class="facility-map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query={{ f.latitude }},{{ f.longitude }}">View on map &rarr;</a>
+        {% if user.is_authenticated %}<a class="facility-map" href="{% url 'appointment_book' %}?facility={{ f.id }}">View times &amp; book &rarr;</a>{% endif %}
       </article>
     {% empty %}
       <p class="facility-empty">No places match your search yet. Try a different area or checkup type.</p>

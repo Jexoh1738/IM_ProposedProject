@@ -1,5 +1,5 @@
-from django.conf import settings
 from django.db import models
+from django.conf import settings
 from django.db.models import F, Q
 
 from apps.core.compat import check_constraint
@@ -38,3 +38,20 @@ class Facility(models.Model):
             check_constraint(Q(longitude__gte=-180, longitude__lte=180), name="fac_lng_range"),
             check_constraint(~Q(alternative_of=F("id")), name="fac_not_alt_of_self"),
         ]
+
+
+class Appointment(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="appointments")
+    facility = models.ForeignKey(Facility, on_delete=models.PROTECT, related_name="appointments")
+    appointment_date = models.DateField()
+    appointment_time = models.TimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("appointment_date", "appointment_time")
+        constraints = [models.UniqueConstraint(
+            fields=("facility", "appointment_date", "appointment_time"), name="unique_facility_appointment_slot"
+        )]
+
+    def __str__(self):
+        return f"{self.facility} — {self.appointment_date} {self.appointment_time}"

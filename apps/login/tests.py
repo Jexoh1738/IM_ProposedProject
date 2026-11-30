@@ -4,7 +4,7 @@ from django.urls import reverse
 
 
 class LoginScreenTests(TestCase):
-    def test_valid_login_redirects_to_profile(self):
+    def test_valid_login_redirects_to_personalized_home(self):
         User.objects.create_user(
             username="student@example.com",
             email="student@example.com",
@@ -17,7 +17,7 @@ class LoginScreenTests(TestCase):
             {"email": "student@example.com", "password": "safe-password-123"},
         )
 
-        self.assertRedirects(response, reverse("profile"))
+        self.assertRedirects(response, reverse("home"))
 
 
 class LogoutTests(TestCase):

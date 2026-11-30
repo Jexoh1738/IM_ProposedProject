@@ -4,10 +4,12 @@ from .models import Answer, Question, Survey, SurveyResponse
 
 
 class AnswerInline(admin.TabularInline):
+    """Answers of one check-in. The add form shows 5 empty rows (one per survey question)."""
     model = Answer
-    extra = 0
-    readonly_fields = ("question", "value")
-    can_delete = False
+    fields = ("question", "value")
+
+    def get_extra(self, request, obj=None, **kwargs):
+        return 5 if obj is None else 0
 
 
 @admin.register(SurveyResponse)
