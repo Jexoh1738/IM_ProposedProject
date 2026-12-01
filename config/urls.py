@@ -25,9 +25,6 @@ urlpatterns = [
     path('profile/', include('apps.profile.urls')),
     path('profile/settings/', include('apps.user_settings.urls')),
     path('surveys/', include('apps.surveys.urls')),
-<<<<<<< HEAD
     path('checkups/', include('apps.facilities.urls')),
-=======
-    path('facilities/', include('apps.facilities.urls')),
->>>>>>> 07840318fa1b365a6d7e587f5fc4ebed1f36239d
+path('facilities/', include('apps.facilities.urls')),
 ]
