@@ -27,3 +27,23 @@ class ProfileScreenTests(TestCase):
         self.user.refresh_from_db()
         self.assertEqual(self.user.email, "alexis@example.com")
         self.assertEqual(self.user.username, "alexis@example.com")
+
+    def test_preferences_save_and_persist(self):
+        self.client.force_login(self.user)
+        page = self.client.get(reverse("user_settings"))
+        self.assertContains(page, "Save preferences")
+        response = self.client.post(reverse("user_settings"), {
+            "form": "preferences", "reminder_day": "4", "weekly_reminder": "on",
+        })
+        self.assertEqual(response.status_code, 302)
+        prefs = self.user.preferences
+        prefs.refresh_from_db()
+        self.assertTrue(prefs.weekly_reminder)
+        self.assertEqual(prefs.reminder_day, 4)
+        self.assertFalse(prefs.appointment_reminders)  # unticked box = off
+
+    def test_preferences_ignore_bad_day(self):
+        self.client.force_login(self.user)
+        self.client.post(reverse("user_settings"), {"form": "preferences", "reminder_day": "99"})
+        self.user.preferences.refresh_from_db()
+        self.assertEqual(self.user.preferences.reminder_day, 0)
