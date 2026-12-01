@@ -1,1 +1,32 @@
-/* Home-page styles belong here. */
+.welcome-home{padding-top:66px;padding-bottom:100px;min-height:calc(100vh - 188px)}
+.welcome-home h1{font:normal clamp(43px,5vw,68px)/1.04 Georgia,serif;letter-spacing:-2.7px;color:var(--forest);margin:0}
+.welcome-home h1 em{font-weight:normal;color:#dc785c}
+.welcome-copy{color:#61736a;font-size:16px;line-height:1.6;margin:19px 0 48px}
+.welcome-home>h2,.upcoming-appointments h2{font:normal 29px Georgia,serif;color:var(--forest);margin:0 0 19px}
+.home-actions-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.home-action-card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:23px 20px 20px;min-height:205px;display:flex;flex-direction:column;text-decoration:none;color:var(--ink);transition:transform .18s,border-color .18s,box-shadow .18s}
+.home-action-card:hover{transform:translateY(-3px);border-color:#9cb9a6;box-shadow:0 12px 28px #18483e12}
+.home-action-icon{font:31px Georgia,serif;color:#d47557;margin-bottom:18px}
+.home-action-card strong{font:normal 20px Georgia,serif;color:var(--forest);margin-bottom:9px}
+.home-action-card>span:not(.home-action-icon){font-size:13px;color:#687971;line-height:1.45}
+.home-action-card b{font-size:12px;color:#276752;margin-top:auto;padding-top:17px}
+.upcoming-appointments{display:grid;grid-template-columns:1fr auto;gap:12px 20px;align-items:end;margin-top:56px}
+.upcoming-appointments .eyebrow{margin-bottom:7px}
+.upcoming-appointments h2{margin:0}
+.upcoming-appointments>a{font-size:13px;font-weight:bold;text-decoration:none;color:#276752;padding-bottom:4px}
+.upcoming-appointments article{grid-column:1/-1;background:#e8efe6;border-radius:9px;padding:15px 18px;display:flex;gap:18px;align-items:center;font-size:13px}
+.upcoming-appointments article strong{color:var(--forest)}.upcoming-appointments article small{color:#687971;margin-left:auto}
+@media(max-width:850px){.home-actions-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.welcome-home{padding-top:48px;padding-bottom:66px}.home-actions-grid{grid-template-columns:1fr}.home-action-card{min-height:175px}.upcoming-appointments article{align-items:flex-start;flex-direction:column;gap:5px}.upcoming-appointments article small{margin-left:0}}
+
+/* Soft, decorative motion for the homepage illustration. */
+.hero-art .sun{transform-origin:center;animation:sun-glow 6s ease-in-out infinite}
+.hero-art .plant{transform-origin:50% 100%;animation:plant-sway 5s ease-in-out infinite}
+.hero-art .paper{animation:paper-float 4.5s ease-in-out infinite}
+.hero-art .art-spark.one{animation:spark-drift 3.8s ease-in-out infinite}
+.hero-art .art-spark.two{animation:spark-drift 4.4s ease-in-out -1.8s infinite}
+@keyframes sun-glow{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.06);filter:brightness(1.07)}}
+@keyframes plant-sway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(2deg)}}
+@keyframes paper-float{0%,100%{transform:translateY(0) rotate(8deg)}50%{transform:translateY(-7px) rotate(6deg)}}
+@keyframes spark-drift{0%,100%{transform:translateY(0) scale(.9);opacity:.65}50%{transform:translateY(-9px) scale(1.12);opacity:1}}
+@media(prefers-reduced-motion:reduce){.hero-art .sun,.hero-art .plant,.hero-art .paper,.hero-art .art-spark.one,.hero-art .art-spark.two{animation:none}}

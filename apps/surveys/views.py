@@ -75,10 +75,9 @@ def survey_done(request, response_id):
 
 @login_required
 def history(request):
-    """Check-in history. JOIN -> the list of answers; SUBQUERY -> the weeks with discomfort."""
     flagged = checkins_with_reported_discomfort(request.user)
     return render(request, "surveys/history.html", {
         "checkins": checkin_history(request.user),            # JOIN (4 tables)
-        "flagged_ids": set(flagged.values_list("id", flat=True)),  # SUBQUERY result
+        "flagged_ids": set(flagged.values_list("id", flat=True)), 
         "flagged_count": flagged.count(),
     })
