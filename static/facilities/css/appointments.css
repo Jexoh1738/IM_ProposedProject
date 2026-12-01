@@ -1,0 +1,12 @@
+.booking-shell{max-width:900px;padding-top:32px;padding-bottom:100px}
+.booking-back{display:inline-block;color:#63766c;text-decoration:none;font-size:13px;margin-bottom:36px}
+.booking-shell>h1{font:normal clamp(45px,5vw,67px)/1.02 Georgia,serif;letter-spacing:-3px;color:var(--forest);margin:0}
+.booking-shell>h1 em{font-weight:normal;color:#dc785c}
+.booking-intro{color:#63736b;margin:18px 0 35px;line-height:1.5}
+.clinic-picker{max-width:510px}.clinic-picker label,.booking-fields label{display:block;font-size:12px;font-weight:bold;color:#3f554d}
+.clinic-picker select,.booking-fields select{display:block;width:100%;border:1px solid #d5ddd5;border-radius:6px;background:#fffefa;color:var(--ink);font:14px Arial,sans-serif;padding:14px;margin-top:8px}
+.clinic-summary{margin-top:28px;background:#e8efe6;border-radius:12px;padding:24px;display:flex;justify-content:space-between;gap:20px;align-items:center}
+.clinic-summary .eyebrow{margin:0 0 8px}.clinic-summary h2,.my-appointments h2{font:normal 25px Georgia,serif;color:var(--forest);margin:0 0 8px}.clinic-summary p:not(.eyebrow){font-size:13px;color:#61736a;margin:6px 0}.clinic-summary .clinic-hours{font-weight:bold}
+.clinic-tags{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.clinic-tags span{background:#fffefa;border-radius:30px;padding:7px 11px;color:#47695b;font-size:11px}
+.booking-form{background:#fffefa;border:1px solid var(--line);border-radius:12px;padding:24px;margin-top:16px}.booking-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}.booking-submit{margin-top:20px}.booking-empty,.no-slots{margin-top:22px;padding:23px;background:#fffefa;border-radius:10px;color:#63736b;line-height:1.5}.booking-empty span{font-size:25px;color:#d47557}.booking-empty p{margin:8px 0 0}.my-appointments{margin-top:54px}.my-appointments .eyebrow{margin-bottom:7px}.my-appointments article{display:flex;align-items:center;gap:15px;padding:15px 17px;border-bottom:1px solid var(--line);font-size:13px}.my-appointments article strong{color:var(--forest)}.my-appointments article small{margin-left:auto;color:#687971}
+@media(max-width:600px){.clinic-summary{align-items:flex-start;flex-direction:column}.clinic-tags{justify-content:flex-start}.booking-fields{grid-template-columns:1fr}.booking-submit{width:100%}.my-appointments article{align-items:flex-start;flex-direction:column;gap:5px}.my-appointments article small{margin-left:0}}

@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import CheckupVisit, Facility
+from .models import Appointment, CheckupVisit, Facility
 
 
 @admin.register(Facility)
@@ -12,3 +12,4 @@ class FacilityAdmin(admin.ModelAdmin):
 
 
 admin.site.register(CheckupVisit)
+admin.site.register(Appointment)

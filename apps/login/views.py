@@ -11,7 +11,7 @@ def login_view(request):
         if user is not None:
             login(request, user)
             messages.success(request, "Welcome back! You are now logged in.")
-            return redirect("profile")
+            return redirect("home")
         messages.error(request, "We could not find an account with those details.")
     return render(request, "login/login.html")
 

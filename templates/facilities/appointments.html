@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Book an appointment — Wellspace{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'facilities/css/appointments.css' %}">{% endblock %}
+{% block content %}
+<header class="site-header shell">
+  <a class="brand" href="{% url 'home' %}"><span class="brand-mark">w</span>wellspace</a>
+  <nav aria-label="Main navigation"><a href="{% url 'facility_list' %}">Find clinics</a><a href="{% url 'survey_history' %}">My check-ins</a></nav>
+  <div class="header-actions"><a class="login-link" href="{% url 'profile' %}">Profile</a>{% include 'partials/logout_button.html' with btn_class='in-home' %}</div>
+</header>
+<main class="booking-shell shell">
+  <a class="booking-back" href="{% url 'home' %}">← Back to your home</a>
+  <p class="eyebrow">CLINIC APPOINTMENTS</p><h1>Find a time that<br><em>works for you.</em></h1>
+  <p class="booking-intro">Choose a clinic to see its available days and appointment times.</p>
+  <form class="clinic-picker" method="get">
+    <label for="facility-picker">Choose a clinic</label>
+    <select id="facility-picker" name="facility" onchange="this.form.submit()">
+      <option value="">Select a clinic</option>
+      {% for item in facilities %}<option value="{{ item.id }}" {% if selected_facility.id == item.id %}selected{% endif %}>{{ item.name }} — {{ item.city }}</option>{% endfor %}
+    </select>
+  </form>
+  {% if selected_facility %}
+    <section class="clinic-summary"><div><p class="eyebrow">SELECTED CLINIC</p><h2>{{ selected_facility.name }}</h2><p>{{ selected_facility.address }}, {{ selected_facility.city }}</p><p class="clinic-hours">Usual hours: {{ selected_facility.hours|default:"Hours not listed" }}</p></div><div class="clinic-tags">{% for category in selected_facility.categories.all %}<span>{{ category.name }}</span>{% endfor %}</div></section>
+    {% if days %}
+    <form method="post" class="booking-form">{% csrf_token %}<input type="hidden" name="facility" value="{{ selected_facility.id }}">
+      <div class="booking-fields"><label for="day-choice">Available day<select id="day-choice" name="day" required><option value="">Choose a day</option>{% for day in days %}<option value="{{ day.value }}">{{ day.label }}</option>{% endfor %}</select></label>
+      <label for="time-choice">Available time<select id="time-choice" name="time" required disabled><option value="">Choose a day first</option></select></label></div>
+      <button class="button booking-submit" type="submit">Book this appointment <span>→</span></button>
+    </form>
+    {{ days|json_script:"available-days" }}
+    {% else %}<p class="no-slots">No upcoming times are available for this clinic. Contact the clinic to ask about its schedule.</p>{% endif %}
+  {% else %}<div class="booking-empty"><span>⌁</span><p>Select a clinic above to view its appointment schedule.</p></div>{% endif %}
+  {% if appointments %}<section class="my-appointments"><p class="eyebrow">YOUR UPCOMING VISITS</p><h2>Appointments</h2>{% for appointment in appointments %}<article><span>{{ appointment.appointment_date|date:"D, M j, Y" }} · {{ appointment.appointment_time|time:"g:i A" }}</span><strong>{{ appointment.facility.name }}</strong><small>{{ appointment.facility.address }}</small></article>{% endfor %}</section>{% endif %}
+</main>
+<script src="{% static 'facilities/js/appointments.js' %}"></script>
+{% endblock %}
