@@ -1,12 +1,19 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Wellspace — your wellbeing, in one place{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'home/css/home.css' %}">{% endblock %}
 {% block content %}
 <header class="site-header shell">
   <a class="brand" href="{% url 'home' %}" aria-label="Wellspace home"><span class="brand-mark">w</span>wellspace</a>
+<<<<<<< HEAD
   <nav aria-label="Main navigation"><a href="{% url 'checkup_search' %}">Find free checkups</a><a href="#how-it-works">How it works</a><a href="#about">About</a></nav>
+=======
+  <nav aria-label="Main navigation">{% if user.is_authenticated %}<a href="{% url 'appointment_book' %}">Appointments</a><a href="{% url 'facility_list' %}">Find clinics</a><a href="{% url 'survey_history' %}">My check-ins</a>{% else %}<a href="#how-it-works">How it works</a><a href="{% url 'facility_list' %}">Free checkups</a><a href="#about">About</a>{% endif %}</nav>
+>>>>>>> 07840318fa1b365a6d7e587f5fc4ebed1f36239d
   <div class="header-actions">
     {% if user.is_authenticated %}
       <a class="login-link" href="{% url 'profile' %}">Profile</a>
+      {% include 'partials/logout_button.html' with btn_class='in-home' %}
     {% else %}
       <a class="login-link" href="{% url 'login' %}">Log in</a>
       <a class="button button-small" href="{% url 'register' %}">Get started <span>→</span></a>
@@ -14,6 +21,25 @@
   </div>  
 </header>
 <main>
+  {% if user.is_authenticated %}
+  <section class="welcome-home shell">
+    <p class="eyebrow"><span class="pulse-dot"></span> YOUR WELLSPACE</p>
+    <h1>Hi, {{ user.first_name|default:user.username }}.<br><em>How are you doing?</em></h1>
+    <p class="welcome-copy">Whatever is on your mind, you can start wherever you are today.</p>
+    <h2>What would you like to do?</h2>
+    <div class="home-actions-grid">
+      <a class="home-action-card" href="{% url 'survey_take' 1 %}"><span class="home-action-icon">♡</span><strong>Check in with myself</strong><span>Take a gentle weekly wellbeing check-in.</span><b>Start check-in →</b></a>
+      <a class="home-action-card" href="{% url 'facility_list' %}"><span class="home-action-icon">⌁</span><strong>Find a clinic</strong><span>Explore free checkups and support nearby.</span><b>Browse clinics →</b></a>
+      <a class="home-action-card" href="{% url 'appointment_book' %}"><span class="home-action-icon">◷</span><strong>Make an appointment</strong><span>See clinic days and available times.</span><b>Book a time →</b></a>
+      <a class="home-action-card" href="{% url 'survey_history' %}"><span class="home-action-icon">☼</span><strong>See my progress</strong><span>Look back at your past check-ins.</span><b>View history →</b></a>
+    </div>
+    {% if upcoming_appointments %}
+    <section class="upcoming-appointments"><div><p class="eyebrow">COMING UP</p><h2>Your appointments</h2></div><a href="{% url 'appointment_book' %}">Manage appointments →</a>
+      {% for appointment in upcoming_appointments %}<article><span>{{ appointment.appointment_date|date:"D, M j" }} · {{ appointment.appointment_time|time:"g:i A" }}</span><strong>{{ appointment.facility.name }}</strong><small>{{ appointment.facility.city }}</small></article>{% endfor %}
+    </section>
+    {% endif %}
+  </section>
+  {% else %}
   <section class="hero shell">
     <div class="hero-copy">
       <p class="eyebrow">
@@ -28,7 +54,12 @@
       {% else %}
         <a class="button" href="{% url 'register' %}">Start your check-in <span>→</span></a>
       {% endif %}
+<<<<<<< HEAD
       <a class="text-link" href="{% url 'checkup_search' %}">Find free checkups <span>→</span></a>
+=======
+      <a class="text-link" href="{% url 'facility_list' %}">Find free checkups <span>→</span></a>
+      <a class="text-link" href="#how-it-works">See how it works <span>↓</span></a>
+>>>>>>> 07840318fa1b365a6d7e587f5fc4ebed1f36239d
       </div>
     <p class="reassurance">
       <span>✓</span> Free to use &nbsp;·&nbsp; Made with students in mind
@@ -63,6 +94,7 @@
 </section>
   <section class="intro-strip" id="about"><div class="shell strip-content"><p>Health is not a destination.<br><em>It is a practice.</em></p><p class="strip-detail">Small check-ins make a real difference. Wellspace gives you a gentle place to start.</p></div></section>
   <section class="how shell" id="how-it-works"><div class="section-heading"><p class="eyebrow">THE WELLSPACE WAY</p><h2>A little care goes<br>a long way.</h2></div><div class="steps"><article><div class="step-number">01</div><div class="step-icon">♡</div><h3>Check in</h3><p>Tell us how you are feeling, in your own words. There is no wrong answer.</p></article><article><div class="step-number">02</div><div class="step-icon">⌁</div><h3>Find support</h3><p>Discover free and low-cost checkup options around you, tailored to what you need.</p></article><article><div class="step-number">03</div><div class="step-icon">☼</div><h3>Keep growing</h3><p>Build a gentle weekly habit with wellbeing check-ins and thoughtful insights.</p></article></div></section>
+  {% endif %}
 </main>
 <footer class="site-footer shell"><a class="brand" href="{% url 'home' %}"><span class="brand-mark">w</span>wellspace</a><p>Here for your whole self.</p><p>© 2026 Wellspace</p></footer>
 {% endblock %}
