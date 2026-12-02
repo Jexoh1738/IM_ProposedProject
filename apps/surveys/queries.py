@@ -31,3 +31,24 @@ def checkins_with_reported_discomfort(user):
         .select_related("survey")
         .order_by("-week_start")
     )
+
+
+def scale_answers(user):
+    """
+    The user's 1-5 rating answers, oldest check-in first, for the progress chart.
+
+    JOIN across three tables (answer -> question, answer -> check-in):
+
+        SELECT a.value, q.id, q.text, r.id, r.week_start
+        FROM surveys_answer a
+        INNER JOIN surveys_question       q ON a.question_id = q.id
+        INNER JOIN surveys_surveyresponse r ON a.response_id = r.id
+        WHERE r.user_id = <user id> AND q.answer_type = 4      -- 4 = rating scale question
+        ORDER BY r.week_start, q.id;
+    """
+    return (
+        Answer.objects
+        .filter(response__user=user, question__answer_type=Question.AnswerType.SCALE)
+        .select_related("question", "response")
+        .order_by("response__week_start", "question_id")
+    )

@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Your progress -- Wellspace{% endblock %}
+{% block body_class %}account-page facilities-page{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'profile/css/profile.css' %}"><link rel="stylesheet" href="{% static 'facilities/css/facilities.css' %}"><link rel="stylesheet" href="{% static 'surveys/css/history.css' %}"><link rel="stylesheet" href="{% static 'surveys/css/progress.css' %}">{% endblock %}
+{% block content %}
+{% include 'partials/account_header.html' with active='profile' %}
+<main class="facilities-shell">
+  <section class="facilities-heading">
+    <p class="eyebrow">YOUR PROGRESS</p>
+    <h1>How your<br>weeks are going.</h1>
+    <p>Your mood, sleep and stress across your recent weekly check-ins.</p>
+  </section>
+
+  {% if chart.n == 0 %}
+    <div class="facility-card progress-empty">
+      <h2>Nothing to chart yet</h2>
+      <p>Once you have done a weekly check-in, your mood, sleep and stress will appear here. After two or more weeks you will see how they change.</p>
+      <a class="button" href="{% url 'survey_take' 1 %}">Start your first check-in</a>
+    </div>
+  {% else %}
+    <div class="progress-summary">
+      {% for m in chart.metrics %}
+      <article class="summary-card">
+        <p class="summary-label"><span class="swatch" style="background:{{ m.color }}"></span>{{ m.label }}</p>
+        <p class="summary-value">{{ m.latest }}<small> / 5</small></p>
+        <p class="summary-change trend-{{ m.trend }}">{{ m.change_text }}</p>
+        <p class="summary-meta">Average {{ m.average|floatformat:1 }} &middot; {{ m.hint }}</p>
+      </article>
+      {% endfor %}
+    </div>
+
+    <figure class="chart-card">
+      <figcaption>
+        <strong>Your last {{ chart.n }} check-in{{ chart.n|pluralize }}</strong>
+        {% if chart.n == 1 %}<span>Check in again next week to start seeing a line.</span>{% endif %}
+      </figcaption>
+      <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-labelledby="chart-title chart-desc" preserveAspectRatio="xMidYMid meet">
+        <title id="chart-title">Mood, sleep and stress by week</title>
+        <desc id="chart-desc">A line chart of your 1 to 5 ratings. A table with the same numbers follows the chart.</desc>
+        {% for g in chart.grid %}
+          <line class="grid-line" x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ g.y }}" y2="{{ g.y }}"/>
+          <text class="axis-label" x="{{ chart.label_x }}" y="{{ g.text_y }}" text-anchor="end">{{ g.value }}</text>
+        {% endfor %}
+        {% for w in chart.x_labels %}{% if w.show %}<text class="axis-label" x="{{ w.x }}" y="{{ chart.label_y }}" text-anchor="middle">{{ w.label }}</text>{% endif %}{% endfor %}
+        {% for m in chart.metrics %}
+          {% for seg in m.segments %}<polyline class="series-line" points="{{ seg }}" stroke="{{ m.color }}"{% if m.dash %} stroke-dasharray="{{ m.dash }}"{% endif %}/>{% endfor %}
+          {% for p in m.points %}<circle class="series-dot" cx="{{ p.x }}" cy="{{ p.y }}" r="5" fill="{{ m.color }}"><title>{{ m.label }}: {{ p.value }} of 5 (week of {{ p.week }})</title></circle>{% endfor %}
+        {% endfor %}
+      </svg>
+      <ul class="chart-legend" aria-label="Chart key">
+        {% for m in chart.metrics %}
+        <li><svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true"><line x1="2" x2="32" y1="5" y2="5" stroke="{{ m.color }}" stroke-width="3" stroke-linecap="round"{% if m.dash %} stroke-dasharray="{{ m.dash }}"{% endif %}/></svg>{{ m.label }}</li>
+        {% endfor %}
+      </ul>
+      <p class="chart-scale">1 = low &middot; 5 = high. For stress, lower is calmer.</p>
+    </figure>
+
+    <details class="chart-table">
+      <summary>View these numbers as a table</summary>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Week of</th>{% for m in chart.metrics %}<th scope="col">{{ m.label }}</th>{% endfor %}</tr></thead>
+          <tbody>{% for row in chart.table %}<tr><th scope="row">{{ row.label }}</th>{% for v in row.values %}<td>{% if v is None %}&ndash;{% else %}{{ v }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    </details>
+
+    <div class="progress-links">
+      <a class="facility-map" href="{% url 'survey_history' %}">View full check-in history &rarr;</a>
+      <a class="facility-map" href="{% url 'survey_take' 1 %}">Do this week's check-in &rarr;</a>
+    </div>
+    <p class="progress-note">These charts reflect only what you chose to share. They are not a diagnosis. If something is worrying you, consider visiting a health facility or speaking with a professional.</p>
+  {% endif %}
+</main>
+{% endblock %}

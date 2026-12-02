@@ -5,6 +5,7 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .models import Answer, Question, Survey, SurveyResponse
+from .progress import build_progress
 from .queries import checkin_history, checkins_with_reported_discomfort
 
 
@@ -81,3 +82,10 @@ def history(request):
         "flagged_ids": set(flagged.values_list("id", flat=True)), 
         "flagged_count": flagged.count(),
     })
+
+
+
+@login_required
+def progress(request):
+    """Mood, sleep and stress over the user's recent weekly check-ins."""
+    return render(request, "surveys/progress.html", {"chart": build_progress(request.user)})

@@ -1,0 +1,33 @@
+.progress-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:6px 0 22px}
+.summary-card{background:#fffefa;border:1px solid #dbe3db;border-radius:12px;padding:18px 20px}
+.summary-card p{margin:0}
+.summary-label{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:bold;letter-spacing:.8px;text-transform:uppercase;color:#60746b}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:50%}
+.summary-value{font:normal 40px/1.1 Georgia,serif;color:#18483e;margin:10px 0 6px!important}
+.summary-value small{font:13px Arial,sans-serif;color:#819087}
+.summary-change{font-size:13px;color:#4c6158}
+.trend-better{color:#1f6b55}
+.trend-worse{color:#a4452a}
+.summary-meta{margin-top:8px!important;font-size:12px;color:#819087}
+.chart-card{margin:0 0 18px;background:#fffefa;border:1px solid #dbe3db;border-radius:12px;padding:20px 22px 16px}
+.chart-card figcaption{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;font-size:14px;color:#18483e}
+.chart-card figcaption span{font-size:12px;color:#819087}
+.chart-card svg{display:block;width:100%;height:auto}
+.grid-line{stroke:#e8eee7;stroke-width:1}
+.axis-label{font:11px Arial,sans-serif;fill:#819087}
+.series-line{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.series-dot{stroke:#fffefa;stroke-width:2}
+.chart-legend{display:flex;gap:20px;flex-wrap:wrap;list-style:none;margin:10px 0 4px;padding:0;font-size:13px;color:#18483e}
+.chart-legend li{display:flex;align-items:center;gap:8px}
+.chart-scale{margin:6px 0 0;font-size:12px;color:#819087}
+.chart-table{margin:0 0 22px;font-size:13px;color:#18483e}
+.chart-table summary{cursor:pointer;font-weight:bold;padding:6px 0}
+.table-scroll{overflow-x:auto;margin-top:8px}
+.chart-table table{border-collapse:collapse;min-width:100%;background:#fffefa;border:1px solid #dbe3db}
+.chart-table th,.chart-table td{padding:9px 14px;text-align:left;border-bottom:1px solid #e8eee7}
+.chart-table thead th{background:#deece1}
+.progress-links{display:flex;gap:26px;flex-wrap:wrap;margin:6px 0 18px}
+.progress-note{font-size:12px;line-height:1.6;color:#819087;max-width:560px}
+.progress-empty h2{font:normal 24px Georgia,serif;color:#18483e;margin:0 0 8px}
+.progress-empty p{color:#60746b;font-size:14px;line-height:1.6;margin:0 0 18px;max-width:520px}
+@media(max-width:560px){.chart-card{padding:16px 12px 12px}.summary-value{font-size:34px}}

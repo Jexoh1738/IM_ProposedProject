@@ -22,12 +22,20 @@
     <p class="eyebrow"><span class="pulse-dot"></span> YOUR WELLSPACE</p>
     <h1>Hi, {{ user.first_name|default:user.username }}.<br><em>How are you doing?</em></h1>
     <p class="welcome-copy">Whatever is on your mind, you can start wherever you are today.</p>
+    {% if reminders %}
+    <div class="reminder-list" role="region" aria-label="Your reminders">
+      {% for r in reminders %}
+      <div class="reminder"><span class="reminder-icon" aria-hidden="true">{{ r.icon }}</span><p>{{ r.text }}</p><a class="reminder-action" href="{{ r.url }}">{{ r.action }} &rarr;</a></div>
+      {% endfor %}
+      <a class="reminder-manage" href="{% url 'user_settings' %}#preferences">Change reminder preferences</a>
+    </div>
+    {% endif %}
     <h2>What would you like to do?</h2>
     <div class="home-actions-grid">
       <a class="home-action-card" href="{% url 'survey_take' 1 %}"><span class="home-action-icon">♡</span><strong>Check in with myself</strong><span>Take a gentle weekly wellbeing check-in.</span><b>Start check-in →</b></a>
       <a class="home-action-card" href="{% url 'facility_list' %}"><span class="home-action-icon">⌁</span><strong>Find a clinic</strong><span>Explore free checkups and support nearby.</span><b>Browse clinics →</b></a>
       <a class="home-action-card" href="{% url 'appointment_book' %}"><span class="home-action-icon">◷</span><strong>Make an appointment</strong><span>See clinic days and available times.</span><b>Book a time →</b></a>
-      <a class="home-action-card" href="{% url 'survey_history' %}"><span class="home-action-icon">☼</span><strong>See my progress</strong><span>Look back at your past check-ins.</span><b>View history →</b></a>
+      <a class="home-action-card" href="{% url 'survey_progress' %}"><span class="home-action-icon">☼</span><strong>See my progress</strong><span>Look back at your past check-ins.</span><b>View history →</b></a>
     </div>
     {% if upcoming_appointments %}
     <section class="upcoming-appointments"><div><p class="eyebrow">COMING UP</p><h2>Your appointments</h2></div><a href="{% url 'appointment_book' %}">Manage appointments →</a>

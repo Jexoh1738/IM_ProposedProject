@@ -11,3 +11,6 @@
 .preferences-card .pref-row select{display:block;width:100%;max-width:260px;margin:0;border:1px solid #cfdad1;border-radius:6px;background:#fff;color:#183832;font:13px Arial,sans-serif;padding:10px 12px}
 .preferences-card .pref-row select:focus{outline:none;border-color:#558574;box-shadow:0 0 0 3px #e6f0e8}
 #details,#preferences{scroll-margin-top:24px}
+
+.settings-panel[hidden]{display:none}
+.settings-sidebar .side-link{cursor:pointer}

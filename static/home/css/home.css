@@ -30,3 +30,14 @@
 @keyframes paper-float{0%,100%{transform:translateY(0) rotate(8deg)}50%{transform:translateY(-7px) rotate(6deg)}}
 @keyframes spark-drift{0%,100%{transform:translateY(0) scale(.9);opacity:.65}50%{transform:translateY(-9px) scale(1.12);opacity:1}}
 @media(prefers-reduced-motion:reduce){.hero-art .sun,.hero-art .plant,.hero-art .paper,.hero-art .art-spark.one,.hero-art .art-spark.two{animation:none}}
+
+/* Reminders (driven by Settings > Preferences) */
+.reminder-list{display:grid;gap:10px;margin:-22px 0 42px;max-width:720px}
+.reminder{display:flex;align-items:center;gap:14px;padding:14px 18px;background:#f6f1d4;border:1px solid #e3dca4;border-radius:12px;color:#18483e}
+.reminder-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;height:34px;border-radius:50%;background:#dce88d;font-size:16px}
+.reminder p{margin:0;flex:1;font-size:14px;line-height:1.45}
+.reminder-action{font-size:13px;font-weight:bold;color:#18483e;text-decoration:none;white-space:nowrap}
+.reminder-action:hover{text-decoration:underline}
+.reminder-manage{justify-self:start;font-size:12px;color:#819087;text-decoration:none}
+.reminder-manage:hover{text-decoration:underline;color:#18483e}
+@media(max-width:600px){.reminder{flex-wrap:wrap}.reminder p{flex-basis:calc(100% - 52px)}.reminder-action{margin-left:48px}}
