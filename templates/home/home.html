@@ -5,11 +5,7 @@
 {% block content %}
 <header class="site-header shell">
   <a class="brand" href="{% url 'home' %}" aria-label="Wellspace home"><span class="brand-mark">w</span>wellspace</a>
-<<<<<<< HEAD
-  <nav aria-label="Main navigation"><a href="{% url 'checkup_search' %}">Find free checkups</a><a href="#how-it-works">How it works</a><a href="#about">About</a></nav>
-=======
   <nav aria-label="Main navigation">{% if user.is_authenticated %}<a href="{% url 'appointment_book' %}">Appointments</a><a href="{% url 'facility_list' %}">Find clinics</a><a href="{% url 'survey_history' %}">My check-ins</a>{% else %}<a href="#how-it-works">How it works</a><a href="{% url 'facility_list' %}">Free checkups</a><a href="#about">About</a>{% endif %}</nav>
->>>>>>> 07840318fa1b365a6d7e587f5fc4ebed1f36239d
   <div class="header-actions">
     {% if user.is_authenticated %}
       <a class="login-link" href="{% url 'profile' %}">Profile</a>
@@ -54,12 +50,8 @@
       {% else %}
         <a class="button" href="{% url 'register' %}">Start your check-in <span>→</span></a>
       {% endif %}
-<<<<<<< HEAD
-      <a class="text-link" href="{% url 'checkup_search' %}">Find free checkups <span>→</span></a>
-=======
       <a class="text-link" href="{% url 'facility_list' %}">Find free checkups <span>→</span></a>
       <a class="text-link" href="#how-it-works">See how it works <span>↓</span></a>
->>>>>>> 07840318fa1b365a6d7e587f5fc4ebed1f36239d
       </div>
     <p class="reassurance">
       <span>✓</span> Free to use &nbsp;·&nbsp; Made with students in mind
