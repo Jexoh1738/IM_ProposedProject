@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My appointments — Wellspace{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'facilities/css/appointments.css' %}">{% endblock %}
+{% block content %}
+<header class="site-header shell">
+  <a class="brand" href="{% url 'home' %}"><span class="brand-mark">w</span>wellspace</a>
+  <nav aria-label="Main navigation"><a href="{% url 'appointment_book' %}">Book a time</a><a href="{% url 'facility_list' %}">Find clinics</a><a href="{% url 'survey_history' %}">My check-ins</a></nav>
+  <div class="header-actions"><a class="login-link" href="{% url 'profile' %}">Profile</a>{% include 'partials/logout_button.html' with btn_class='in-home' %}</div>
+</header>
+<main class="booking-shell shell">
+  <a class="booking-back" href="{% url 'home' %}">← Back to your home</a>
+  <p class="eyebrow">YOUR VISITS</p><h1>My<br><em>appointments.</em></h1>
+  <p class="booking-intro">See what is coming up, or cancel a time you can no longer make. A cancelled time becomes available to others.</p>
+
+  <section class="appt-section" aria-labelledby="upcoming-heading">
+    <h2 id="upcoming-heading">Upcoming</h2>
+    {% for a in upcoming %}
+      <article class="appt-card">
+        <div class="appt-when"><strong>{{ a.appointment_date|date:"D, M j" }}</strong><span>{{ a.appointment_time|time:"g:i A" }}</span></div>
+        <div class="appt-where"><strong>{{ a.facility.name }}</strong><small>{{ a.facility.address }}, {{ a.facility.city }}</small></div>
+        <form method="post" action="{% url 'appointment_cancel' a.id %}" class="appt-cancel-form" onsubmit="return confirm('Cancel your appointment at {{ a.facility.name|escapejs }}?');">{% csrf_token %}<button type="submit" class="appt-cancel">Cancel</button></form>
+      </article>
+    {% empty %}
+      <div class="booking-empty"><span>◷</span><p>You have no upcoming appointments.</p><a class="button" href="{% url 'appointment_book' %}">Book an appointment <span>→</span></a></div>
+    {% endfor %}
+    {% if upcoming %}<p class="appt-book-more"><a href="{% url 'appointment_book' %}">Book another appointment &rarr;</a></p>{% endif %}
+  </section>
+
+  {% if past %}
+  <section class="appt-section appt-past" aria-labelledby="past-heading">
+    <h2 id="past-heading">Past</h2>
+    {% for a in past %}
+      <article class="appt-card">
+        <div class="appt-when"><strong>{{ a.appointment_date|date:"D, M j, Y" }}</strong><span>{{ a.appointment_time|time:"g:i A" }}</span></div>
+        <div class="appt-where"><strong>{{ a.facility.name }}</strong><small>{{ a.facility.city }}</small></div>
+      </article>
+    {% endfor %}
+  </section>
+  {% endif %}
+</main>
+{% endblock %}

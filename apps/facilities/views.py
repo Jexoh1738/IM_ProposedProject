@@ -8,6 +8,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.views.decorators.http import require_POST
 
 from zoneinfo import ZoneInfo
 from apps.core.models import HealthCategory
@@ -167,3 +168,35 @@ def appointment_book(request):
         "facilities": facilities, "selected_facility": facility, "days": days,
         "appointments": request.user.appointments.select_related("facility").filter(appointment_date__gte=datetime.now(CLINIC_TIMEZONE).date()),
     })
+
+
+def _upcoming_filter(now):
+    """Appointments that have not started yet (later today counts as upcoming)."""
+    return Q(appointment_date__gt=now.date()) | Q(appointment_date=now.date(), appointment_time__gte=now.time())
+
+
+@login_required
+def appointment_list(request):
+    """The signed-in user's own appointments: upcoming (cancellable) and past."""
+    now = datetime.now(CLINIC_TIMEZONE)
+    mine = request.user.appointments.select_related("facility")
+    upcoming = _upcoming_filter(now)
+    return render(request, "facilities/my_appointments.html", {
+        "upcoming": mine.filter(upcoming).order_by("appointment_date", "appointment_time"),
+        "past": mine.exclude(upcoming).order_by("-appointment_date", "-appointment_time")[:20],
+    })
+
+
+@login_required
+@require_POST
+def appointment_cancel(request, appointment_id):
+    """Cancel one of the user's own upcoming appointments. Deleting the row frees the slot for others."""
+    now = datetime.now(CLINIC_TIMEZONE)
+    appointment = get_object_or_404(
+        request.user.appointments.filter(_upcoming_filter(now)), pk=appointment_id
+    )
+    name = appointment.facility.name
+    appointment.delete()
+    messages.success(request, f"Your appointment at {name} was cancelled.")
+    return redirect("appointment_list")
+

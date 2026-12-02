@@ -1,0 +1,19 @@
+{# Phone-only navigation for signed-in users (hidden above 800px, where the header menu is visible). A <div>, not <nav>: app.css hides every <nav> on phones. #}
+{% with current=request.resolver_match.url_name %}
+<div class="mobile-tabs" role="navigation" aria-label="Mobile navigation">
+  <a href="{% url 'home' %}"{% if current == 'home' %} class="active" aria-current="page"{% endif %}><span aria-hidden="true">&#8962;</span>Home</a>
+  <a href="{% url 'survey_take' 1 %}"{% if current == 'survey_take' or current == 'survey_done' %} class="active" aria-current="page"{% endif %}><span aria-hidden="true">&#9825;</span>Check-in</a>
+  <a href="{% url 'appointment_list' %}"{% if current == 'appointment_list' or current == 'appointment_book' %} class="active" aria-current="page"{% endif %}><span aria-hidden="true">&#9719;</span>Visits</a>
+  <a href="{% url 'facility_list' %}"{% if current == 'facility_list' %} class="active" aria-current="page"{% endif %}><span aria-hidden="true">&#9089;</span>Clinics</a>
+  <button type="button" class="more-toggle" aria-expanded="false" aria-controls="more-sheet"><span aria-hidden="true">&#8943;</span>More</button>
+</div>
+<div class="more-backdrop" hidden></div>
+<div class="more-sheet" id="more-sheet" role="dialog" aria-label="More options" hidden>
+  <a href="{% url 'profile' %}">My profile</a>
+  <a href="{% url 'user_settings' %}">Settings</a>
+  <a href="{% url 'appointment_book' %}">Book an appointment</a>
+  <a href="{% url 'survey_history' %}">Check-in history</a>
+  <a href="{% url 'survey_progress' %}">My progress</a>
+  {% include 'partials/logout_button.html' with btn_class='in-more' %}
+</div>
+{% endwith %}

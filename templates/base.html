@@ -9,13 +9,14 @@
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   {% block page_styles %}{% endblock %}
 </head>
-<body class="{% block body_class %}{% endblock %}">
+<body class="{% block body_class %}{% endblock %}{% if user.is_authenticated %} has-tabs{% endif %}">
   {% if messages %}
     <div class="flash-messages" aria-live="polite">
       {% for message in messages %}<div class="flash-message {{ message.tags }}">{{ message }}</div>{% endfor %}
     </div>
   {% endif %}
   {% block content %}{% endblock %}
+  {% if user.is_authenticated %}{% include 'partials/mobile_nav.html' %}{% endif %}
   <script src="{% static 'js/app.js' %}"></script>
   {% block page_scripts %}{% endblock %}
 </body>

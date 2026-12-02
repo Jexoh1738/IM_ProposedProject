@@ -22,3 +22,20 @@ document.querySelectorAll('[data-demo-form]').forEach((form) => {
     message.classList.add('is-visible', 'success');
   });
 });
+
+// Phone navigation: the "More" button opens a sheet of extra links.
+(() => {
+  const toggle = document.querySelector('.mobile-tabs .more-toggle');
+  const sheet = document.getElementById('more-sheet');
+  const backdrop = document.querySelector('.more-backdrop');
+  if (!toggle || !sheet || !backdrop) return;
+  const setOpen = (open) => {
+    sheet.hidden = !open;
+    backdrop.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  toggle.addEventListener('click', () => setOpen(sheet.hidden));
+  backdrop.addEventListener('click', () => setOpen(false));
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setOpen(false); });
+  sheet.addEventListener('click', (event) => { if (event.target.closest('a')) setOpen(false); });
+})();

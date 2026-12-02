@@ -10,3 +10,18 @@
 .clinic-tags{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.clinic-tags span{background:#fffefa;border-radius:30px;padding:7px 11px;color:#47695b;font-size:11px}
 .booking-form{background:#fffefa;border:1px solid var(--line);border-radius:12px;padding:24px;margin-top:16px}.booking-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}.booking-submit{margin-top:20px}.booking-empty,.no-slots{margin-top:22px;padding:23px;background:#fffefa;border-radius:10px;color:#63736b;line-height:1.5}.booking-empty span{font-size:25px;color:#d47557}.booking-empty p{margin:8px 0 0}.my-appointments{margin-top:54px}.my-appointments .eyebrow{margin-bottom:7px}.my-appointments article{display:flex;align-items:center;gap:15px;padding:15px 17px;border-bottom:1px solid var(--line);font-size:13px}.my-appointments article strong{color:var(--forest)}.my-appointments article small{margin-left:auto;color:#687971}
 @media(max-width:600px){.clinic-summary{align-items:flex-start;flex-direction:column}.clinic-tags{justify-content:flex-start}.booking-fields{grid-template-columns:1fr}.booking-submit{width:100%}.my-appointments article{align-items:flex-start;flex-direction:column;gap:5px}.my-appointments article small{margin-left:0}}
+
+/* My appointments */
+.my-appointments-link{margin:0 0 6px;font-size:13px}.my-appointments-link a{color:#276752;font-weight:bold;text-decoration:none}
+.appt-section{margin-top:34px}
+.appt-section h2{font:normal 25px Georgia,serif;color:var(--forest);margin:0 0 14px}
+.appt-card{display:grid;grid-template-columns:130px 1fr auto;gap:16px;align-items:center;background:#fffefa;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:10px}
+.appt-when{display:grid;gap:3px}.appt-when strong{color:var(--forest);font-size:14px}.appt-when span{color:#687971;font-size:13px}
+.appt-where{display:grid;gap:3px;min-width:0}.appt-where strong{color:var(--forest);font-size:14px}.appt-where small{color:#687971;font-size:12px}
+.appt-cancel-form{margin:0}
+.appt-cancel{font:bold 12px Arial,sans-serif;background:transparent;color:#8a3b22;border:1px solid #e3b5a5;border-radius:99px;padding:9px 16px;cursor:pointer}
+.appt-cancel:hover{background:#f6e6df}
+.appt-book-more{margin:14px 0 0;font-size:13px}.appt-book-more a{color:#276752;font-weight:bold;text-decoration:none}
+.appt-past .appt-card{background:#f6f7f2;opacity:.85}
+.booking-empty .button{margin-top:14px}
+@media(max-width:600px){.appt-card{grid-template-columns:1fr;gap:10px}.appt-cancel{width:100%;padding:11px}}

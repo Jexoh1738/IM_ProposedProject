@@ -5,7 +5,7 @@
 {% block content %}
 <header class="site-header shell">
   <a class="brand" href="{% url 'home' %}"><span class="brand-mark">w</span>wellspace</a>
-  <nav aria-label="Main navigation"><a href="{% url 'facility_list' %}">Find clinics</a><a href="{% url 'survey_history' %}">My check-ins</a></nav>
+  <nav aria-label="Main navigation"><a href="{% url 'facility_list' %}">Find clinics</a><a href="{% url 'appointment_list' %}">My appointments</a><a href="{% url 'survey_history' %}">My check-ins</a></nav>
   <div class="header-actions"><a class="login-link" href="{% url 'profile' %}">Profile</a>{% include 'partials/logout_button.html' with btn_class='in-home' %}</div>
 </header>
 <main class="booking-shell shell">
@@ -30,7 +30,7 @@
     {{ days|json_script:"available-days" }}
     {% else %}<p class="no-slots">No upcoming times are available for this clinic. Contact the clinic to ask about its schedule.</p>{% endif %}
   {% else %}<div class="booking-empty"><span>⌁</span><p>Select a clinic above to view its appointment schedule.</p></div>{% endif %}
-  {% if appointments %}<section class="my-appointments"><p class="eyebrow">YOUR UPCOMING VISITS</p><h2>Appointments</h2>{% for appointment in appointments %}<article><span>{{ appointment.appointment_date|date:"D, M j, Y" }} · {{ appointment.appointment_time|time:"g:i A" }}</span><strong>{{ appointment.facility.name }}</strong><small>{{ appointment.facility.address }}</small></article>{% endfor %}</section>{% endif %}
+  {% if appointments %}<section class="my-appointments"><p class="eyebrow">YOUR UPCOMING VISITS</p><h2>Appointments</h2><p class="my-appointments-link"><a href="{% url 'appointment_list' %}">See all or cancel an appointment &rarr;</a></p>{% for appointment in appointments %}<article><span>{{ appointment.appointment_date|date:"D, M j, Y" }} · {{ appointment.appointment_time|time:"g:i A" }}</span><strong>{{ appointment.facility.name }}</strong><small>{{ appointment.facility.address }}</small></article>{% endfor %}</section>{% endif %}
 </main>
 <script src="{% static 'facilities/js/appointments.js' %}"></script>
 {% endblock %}

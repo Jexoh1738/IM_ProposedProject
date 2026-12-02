@@ -125,6 +125,94 @@ class BookingViewTests(TestCase):
         self.assertIn(self.f.name, html)
 
 
+class MyAppointmentsTests(TestCase):
+    """The My appointments page and cancelling."""
+
+    def setUp(self):
+        self.user = User.objects.create_user("a@x.y", "a@x.y", "pw12345678", first_name="Ann", last_name="Lee")
+        self.other = User.objects.create_user("b@x.y", "b@x.y", "pw12345678")
+        self.f = make_facility()
+        slots = available_slots(self.f)
+        self.day = next(iter(slots))
+        self.slot = slots[self.day][0][0]
+        self.upcoming = Appointment.objects.create(
+            user=self.user, facility=self.f, appointment_date=self.day, appointment_time=self.slot)
+
+    def past(self, user=None):
+        return Appointment.objects.create(
+            user=user or self.user, facility=self.f, appointment_date="2020-01-06", appointment_time=time(9))
+
+    def test_login_required(self):
+        for url in [reverse("appointment_list"), reverse("appointment_cancel", args=[self.upcoming.pk])]:
+            r = self.client.get(url)
+            self.assertEqual(r.status_code, 302)
+            self.assertIn("/login/", r["Location"])
+
+    def test_page_lists_upcoming_and_past_but_only_my_own(self):
+        self.past()
+        theirs = Appointment.objects.create(
+            user=self.other, facility=make_facility(name="Other Person Clinic"),
+            appointment_date=self.day, appointment_time=self.slot)
+        self.client.force_login(self.user)
+        r = self.client.get(reverse("appointment_list"))
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(list(r.context["upcoming"]), [self.upcoming])
+        self.assertEqual(len(r.context["past"]), 1)
+        self.assertNotContains(r, "Other Person Clinic")
+        self.assertContains(r, reverse("appointment_cancel", args=[self.upcoming.pk]))
+        self.assertNotContains(r, reverse("appointment_cancel", args=[theirs.pk]))
+
+    def test_empty_state(self):
+        Appointment.objects.all().delete()
+        self.client.force_login(self.user)
+        self.assertContains(self.client.get(reverse("appointment_list")), "no upcoming appointments")
+
+    def test_cancel_removes_it_and_frees_the_slot(self):
+        self.client.force_login(self.user)
+        r = self.client.post(reverse("appointment_cancel", args=[self.upcoming.pk]))
+        self.assertRedirects(r, reverse("appointment_list"))
+        self.assertFalse(Appointment.objects.filter(pk=self.upcoming.pk).exists())
+        self.assertIn(self.slot, [t for t, _ in available_slots(self.f).get(self.day, [])])
+
+    def test_cancel_needs_post(self):
+        self.client.force_login(self.user)
+        r = self.client.get(reverse("appointment_cancel", args=[self.upcoming.pk]))
+        self.assertEqual(r.status_code, 405)
+        self.assertTrue(Appointment.objects.filter(pk=self.upcoming.pk).exists())
+
+    def test_cannot_cancel_someone_elses_appointment(self):
+        self.client.force_login(self.other)
+        r = self.client.post(reverse("appointment_cancel", args=[self.upcoming.pk]))
+        self.assertEqual(r.status_code, 404)
+        self.assertTrue(Appointment.objects.filter(pk=self.upcoming.pk).exists())
+
+    def test_cannot_cancel_a_past_appointment(self):
+        old = self.past()
+        self.client.force_login(self.user)
+        r = self.client.post(reverse("appointment_cancel", args=[old.pk]))
+        self.assertEqual(r.status_code, 404)
+        self.assertTrue(Appointment.objects.filter(pk=old.pk).exists())
+
+
+class MobileNavTests(TestCase):
+    """The phone tab bar is for signed-in users only."""
+
+    def test_tab_bar_only_for_signed_in_users(self):
+        self.assertNotContains(self.client.get(reverse("home")), "mobile-tabs")
+        user = User.objects.create_user("a@x.y", "a@x.y", "pw12345678", first_name="Ann", last_name="Lee")
+        self.client.force_login(user)
+        html = self.client.get(reverse("home")).content.decode()
+        self.assertIn("mobile-tabs", html)
+        for name in ["appointment_list", "profile", "user_settings", "logout"]:
+            self.assertIn(reverse(name), html)
+
+    def test_tab_bar_marks_the_current_page(self):
+        user = User.objects.create_user("a@x.y", "a@x.y", "pw12345678", first_name="Ann", last_name="Lee")
+        self.client.force_login(user)
+        html = self.client.get(reverse("appointment_list")).content.decode()
+        self.assertIn('class="active" aria-current="page"><span aria-hidden="true">&#9719;</span>Visits', html)
+
+
 class FacilityAdminFormTests(TestCase):
     def form(self, hours):
         return FacilityAdminForm(data={"name": "X", "address": "a", "city": "c", "latitude": "10", "longitude": "120",
