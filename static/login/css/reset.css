@@ -1,0 +1,5 @@
+/* Password-reset pages (layout comes from the shared auth styles in app.css) */
+.reset-error{margin:-8px 0 14px;font-size:12px;color:#b5533b}
+.reset-note{font-size:13px;line-height:1.5;color:#687971;margin:0 0 24px}
+.reset-button{text-decoration:none;width:100%}
+.form-wrap .reset-button{margin-top:6px}

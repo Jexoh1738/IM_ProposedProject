@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Newest Django (needs Python 3.12+) and the Django 4.2 / Python 3.9 setup used on the team laptops
+          - python: "3.12"
+            django: "Django>=6.1,<6.2"
+          - python: "3.9"
+            django: "Django>=4.2,<4.3"
+    env:
+      SECRET_KEY: ci-only-not-a-real-secret
+      DATABASE_URL: sqlite:///ci.sqlite3
+      DEBUG: "True"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: No leftover merge-conflict markers
+        run: |
+          if git grep -nE '^(<<<<<<<|>>>>>>>) ' -- . ':!*.patch' ':!*.md'; then
+            echo "Merge-conflict markers found above. Resolve them before merging."; exit 1
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install dependencies
+        run: pip install "${{ matrix.django }}" python-dotenv dj-database-url "psycopg[binary]"
+
+      - name: Django system check
+        run: python manage.py check
+
+      - name: No missing migrations
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Tests
+        run: python manage.py test
+
+      - name: Deployment check (information only)
+        continue-on-error: true
+        env:
+          DEBUG: "False"
+          ALLOWED_HOSTS: example.com
+          BEHIND_PROXY: "True"
+          SECURE_HSTS_SECONDS: "31536000"
+        run: python manage.py check --deploy

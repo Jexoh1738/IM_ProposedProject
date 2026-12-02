@@ -1,0 +1,11 @@
+{# Shared layout for the password-reset pages: same two-panel look as the login page. #}
+{% extends 'base.html' %}
+{% load static %}
+{% block body_class %}auth-page{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'login/css/reset.css' %}">{% endblock %}
+{% block content %}
+<a class="auth-brand brand" href="{% url 'home' %}"><span class="brand-mark">w</span>wellspace</a>
+<main class="auth-layout"><section class="auth-panel auth-visual login-visual"><div class="visual-copy"><p class="eyebrow light">A FRESH START</p><h1>Let's get you<br>back in.</h1><p>It happens to everyone. A new password takes a minute.</p></div><div class="moon"></div><div class="cloud cloud-one"></div><div class="cloud cloud-two"></div><div class="tiny-stars">✦　·　✦　·　✦</div></section><section class="auth-panel form-panel"><div class="form-wrap">
+{% block reset_content %}{% endblock %}
+</div></section></main>
+{% endblock %}

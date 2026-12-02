@@ -1,8 +1,9 @@
-from datetime import date, timedelta
+from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from .models import Answer, Question, Survey, SurveyResponse
 from .progress import build_progress
@@ -54,7 +55,7 @@ def take_survey(request, survey_id):
         if not errors:
             with transaction.atomic():
                 response, _ = SurveyResponse.objects.get_or_create(
-                    user=request.user, survey=survey, week_start=week_start(date.today())
+                    user=request.user, survey=survey, week_start=week_start(timezone.localdate())
                 )
                 for q in questions:
                     Answer.objects.update_or_create(

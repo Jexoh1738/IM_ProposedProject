@@ -55,3 +55,18 @@ class Appointment(models.Model):
 
     def __str__(self):
         return f"{self.facility} — {self.appointment_date} {self.appointment_time}"
+
+
+class SavedFacility(models.Model):
+    """A facility a user has bookmarked (the profile's 'Supports saved' count)."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_facilities")
+    facility = models.ForeignKey(Facility, on_delete=models.CASCADE, related_name="saved_by")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+        constraints = [models.UniqueConstraint(fields=("user", "facility"), name="unique_saved_facility")]
+
+    def __str__(self):
+        return f"{self.user} saved {self.facility}"
+

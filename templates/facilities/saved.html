@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Saved places -- Wellspace{% endblock %}
+{% block body_class %}account-page facilities-page{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'profile/css/profile.css' %}"><link rel="stylesheet" href="{% static 'facilities/css/facilities.css' %}">{% endblock %}
+{% block content %}
+{% include 'partials/account_header.html' with active='saved' %}
+<main class="facilities-shell">
+  <section class="facilities-heading">
+    <p class="eyebrow">YOUR LIST</p>
+    <h1>Saved<br>places.</h1>
+    <p>Free clinics you have set aside for later.</p>
+  </section>
+
+  <div class="facility-list">
+    {% for item in saved %}
+      {% with f=item.facility %}
+      <article class="facility-card">
+        <div class="facility-head"><h2>{{ f.name }}</h2>{% if f.is_free %}<span class="free-badge">FREE</span>{% endif %}</div>
+        <p class="facility-address">{{ f.address }}, {{ f.city }}</p>
+        {% if f.hours %}<p class="facility-hours">{{ f.hours }}</p>{% endif %}
+        <div class="facility-tags">{% for c in f.categories.all %}<span>{{ c.name }}</span>{% endfor %}</div>
+        <div class="facility-actions">
+          <a class="facility-map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query={{ f.latitude }},{{ f.longitude }}">View on map &rarr;</a>
+          <a class="facility-map" href="{% url 'appointment_book' %}?facility={{ f.id }}">View times &amp; book &rarr;</a>
+          <form method="post" action="{% url 'facility_save_toggle' f.id %}" class="facility-save-form">{% csrf_token %}<input type="hidden" name="next" value="{% url 'saved_facilities' %}"><button type="submit" class="facility-save is-saved">Remove</button></form>
+        </div>
+      </article>
+      {% endwith %}
+    {% empty %}
+      <p class="facility-empty">You have not saved any places yet. <a class="facility-map" href="{% url 'facility_list' %}">Browse free checkups &rarr;</a></p>
+    {% endfor %}
+  </div>
+</main>
+{% endblock %}

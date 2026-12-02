@@ -8,12 +8,13 @@ from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from zoneinfo import ZoneInfo
 from apps.core.models import HealthCategory
 
-from .models import Appointment, Facility
+from .models import Appointment, Facility, SavedFacility
 
 CLINIC_TIMEZONE = ZoneInfo("Asia/Manila")
 SLOT_MINUTES = 30
@@ -122,7 +123,9 @@ def facility_list(request):
     if category_id.isdigit():
         facilities = facilities.filter(categories__id=int(category_id))
 
+    saved_ids = set(request.user.saved_facilities.values_list("facility_id", flat=True)) if request.user.is_authenticated else set()
     return render(request, "facilities/list.html", {
+        "saved_ids": saved_ids,
         "facilities": facilities.distinct().order_by("name"),
         "categories": HealthCategory.objects.order_by("name"),
         "query": query,
@@ -199,4 +202,27 @@ def appointment_cancel(request, appointment_id):
     appointment.delete()
     messages.success(request, f"Your appointment at {name} was cancelled.")
     return redirect("appointment_list")
+
+
+@login_required
+@require_POST
+def facility_save_toggle(request, facility_id):
+    """Save a facility, or remove it from the user's saved places if it is already saved."""
+    facility = get_object_or_404(Facility, pk=facility_id)
+    removed, _ = SavedFacility.objects.filter(user=request.user, facility=facility).delete()
+    if removed:
+        messages.success(request, f"Removed {facility.name} from your saved places.")
+    else:
+        SavedFacility.objects.get_or_create(user=request.user, facility=facility)
+        messages.success(request, f"Saved {facility.name}.")
+    target = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        target = reverse("facility_list")
+    return redirect(target)
+
+
+@login_required
+def saved_facilities(request):
+    saved = request.user.saved_facilities.select_related("facility").prefetch_related("facility__categories")
+    return render(request, "facilities/saved.html", {"saved": saved})
 

@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib import admin
 
-from .models import Appointment, CheckupVisit, Facility
+from .models import SavedFacility, Appointment, CheckupVisit, Facility
 from .views import HOURS_EXAMPLE, parse_hours
 
 
@@ -38,3 +38,4 @@ class FacilityAdmin(admin.ModelAdmin):
 
 admin.site.register(CheckupVisit)
 admin.site.register(Appointment)
+admin.site.register(SavedFacility)

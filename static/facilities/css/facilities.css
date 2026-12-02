@@ -17,3 +17,10 @@
 .facility-map:hover{text-decoration:underline}
 .facility-empty{color:#6b7d74;font-size:14px;padding:30px 0}
 @media(max-width:560px){.facilities-shell{padding:36px 18px 55px}.facilities-heading h1{font-size:40px}}
+
+/* Save / saved */
+.facility-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.facility-save-form{margin:0}
+.facility-save{font:bold 12px Arial,sans-serif;background:#fffefa;color:#18483e;border:1px solid #cfdad1;border-radius:99px;padding:7px 14px;cursor:pointer}
+.facility-save:hover{background:#e4eee5}
+.facility-save.is-saved{background:#dce88d;border-color:#c8d673}

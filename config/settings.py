@@ -13,6 +13,8 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 from pathlib import Path
 import os
 
+from django.core.exceptions import ImproperlyConfigured
+
 from dotenv import load_dotenv
 import dj_database_url
 
@@ -20,11 +22,25 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 
+
+
+def env_bool(name, default=False):
+    return os.getenv(name, str(default)).strip().lower() in ("1", "true", "yes", "on")
+
+
+def env_list(name, default=""):
+    return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
+
+
 SECRET_KEY = os.getenv("SECRET_KEY")
+if not SECRET_KEY:
+    raise ImproperlyConfigured("SECRET_KEY is not set. Copy .env.example to .env and fill it in.")
 
-DEBUG  = True
+# Local development keeps DEBUG on by default. In production set DEBUG=False (and ALLOWED_HOSTS) in the environment.
+DEBUG = env_bool("DEBUG", True)
 
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "127.0.0.1,localhost")
+CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 
 
 INSTALLED_APPS = [
@@ -76,15 +92,18 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 
 
+DATABASE_URL = os.getenv("DATABASE_URL")
+if not DATABASE_URL:
+    raise ImproperlyConfigured("DATABASE_URL is not set. Copy .env.example to .env and fill it in.")
+
 DATABASES = {
- "default": dj_database_url.parse(
-    os.environ["DATABASE_URL"],
-    conn_max_age=600,
-    ssl_require=True,
- )
+    "default": dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=600,
+        # Supabase/Postgres needs SSL; a local sqlite:// URL (used by the tests in CI) does not.
+        ssl_require=env_bool("DATABASE_SSL_REQUIRE", not DATABASE_URL.startswith("sqlite")),
+    )
 }
-
-
 
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -105,7 +124,8 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+# Clinic times and weekly check-ins are based on Philippine time.
+TIME_ZONE = os.getenv("TIME_ZONE", "Asia/Manila")
 
 USE_I18N = True
 
@@ -114,12 +134,38 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'staticfiles'  # where `manage.py collectstatic` gathers files for production
 LOGIN_URL = 'login'
 
 
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# Email (used for password-reset links).
+# With no EMAIL_HOST in .env, emails are printed in the runserver terminal, which is handy for development.
+# To send real emails, set EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD and EMAIL_USE_TLS=True in .env.
+EMAIL_HOST = os.getenv("EMAIL_HOST", "")
+EMAIL_BACKEND = os.getenv("EMAIL_BACKEND") or (
+    "django.core.mail.backends.smtp.EmailBackend" if EMAIL_HOST
+    else "django.core.mail.backends.console.EmailBackend"
+)
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() in ("1", "true", "yes")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Wellspace <noreply@wellspace.local>")
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 24  # reset links work for 24 hours
+
+# --- Production hardening (only when DEBUG is off) ---
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True)
+    # Start low; raise to 31536000 (1 year) once HTTPS works everywhere.
+    SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "3600"))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    if env_bool("BEHIND_PROXY"):
+        # The host/proxy terminates HTTPS and tells Django through this header.
+        SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

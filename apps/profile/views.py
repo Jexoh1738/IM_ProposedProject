@@ -11,4 +11,5 @@ def profile(request):
         "member_since": request.user.date_joined,
         "checkin_count": responses.count(),
         "last_checkin": responses.order_by("-submitted_at").first(),
+        "saved_count": request.user.saved_facilities.count(),
     })

@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from .admin import FacilityAdminForm
-from .models import Appointment, Facility
+from .models import Appointment, Facility, SavedFacility
 from .views import available_slots, parse_hours
 
 
@@ -211,6 +211,66 @@ class MobileNavTests(TestCase):
         self.client.force_login(user)
         html = self.client.get(reverse("appointment_list")).content.decode()
         self.assertIn('class="active" aria-current="page"><span aria-hidden="true">&#9719;</span>Visits', html)
+
+
+class SavedFacilityTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user("a@x.y", "a@x.y", "pw12345678", first_name="Ann", last_name="Lee")
+        self.other = User.objects.create_user("b@x.y", "b@x.y", "pw12345678")
+        self.f = make_facility()
+        self.toggle = reverse("facility_save_toggle", args=[self.f.pk])
+
+    def test_login_required(self):
+        for url in [self.toggle, reverse("saved_facilities")]:
+            r = self.client.post(url) if url == self.toggle else self.client.get(url)
+            self.assertEqual(r.status_code, 302)
+            self.assertIn("/login/", r["Location"])
+        self.assertEqual(SavedFacility.objects.count(), 0)
+
+    def test_toggle_needs_post(self):
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.get(self.toggle).status_code, 405)
+
+    def test_save_then_unsave(self):
+        self.client.force_login(self.user)
+        self.client.post(self.toggle)
+        self.assertTrue(SavedFacility.objects.filter(user=self.user, facility=self.f).exists())
+        self.client.post(self.toggle)
+        self.assertFalse(SavedFacility.objects.exists())
+
+    def test_saving_twice_never_makes_duplicates(self):
+        self.client.force_login(self.user)
+        SavedFacility.objects.create(user=self.user, facility=self.f)
+        self.assertEqual(SavedFacility.objects.filter(user=self.user, facility=self.f).count(), 1)
+
+    def test_redirects_back_to_a_local_page_only(self):
+        self.client.force_login(self.user)
+        r = self.client.post(self.toggle, {"next": reverse("saved_facilities")})
+        self.assertRedirects(r, reverse("saved_facilities"))
+        r = self.client.post(self.toggle, {"next": "https://evil.example/phish"})
+        self.assertRedirects(r, reverse("facility_list"))
+
+    def test_saved_page_shows_only_my_places(self):
+        SavedFacility.objects.create(user=self.user, facility=self.f)
+        SavedFacility.objects.create(user=self.other, facility=make_facility(name="Someone Elses Clinic"))
+        self.client.force_login(self.user)
+        r = self.client.get(reverse("saved_facilities"))
+        self.assertContains(r, self.f.name)
+        self.assertNotContains(r, "Someone Elses Clinic")
+
+    def test_saved_page_empty_state(self):
+        self.client.force_login(self.user)
+        self.assertContains(self.client.get(reverse("saved_facilities")), "not saved any places")
+
+    def test_list_shows_saved_state_and_profile_counts_it(self):
+        self.client.force_login(self.user)
+        self.assertContains(self.client.get(reverse("facility_list")), "Save</button>")
+        SavedFacility.objects.create(user=self.user, facility=self.f)
+        self.assertContains(self.client.get(reverse("facility_list")), "Saved</button>")
+        self.assertEqual(self.client.get(reverse("profile")).context["saved_count"], 1)
+
+    def test_logged_out_visitors_see_no_save_button(self):
+        self.assertNotContains(self.client.get(reverse("facility_list")), "facility-save")
 
 
 class FacilityAdminFormTests(TestCase):
