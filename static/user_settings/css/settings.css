@@ -14,3 +14,20 @@
 
 .settings-panel[hidden]{display:none}
 .settings-sidebar .side-link{cursor:pointer}
+
+/* Privacy & data tab */
+.privacy-block{padding:20px 0;border-top:1px solid #e1e7e1}
+.privacy-block:first-of-type{border-top:0;padding-top:6px}
+.privacy-block h4{font:normal 20px Georgia,serif;color:#18483e;margin:0 0 6px}
+.privacy-block p{font-size:14px;line-height:1.6;color:#60746b;margin:0 0 14px}
+.privacy-status{color:#43584f!important}
+.privacy-status a{color:#18483e;font-weight:bold}
+.privacy-btn{display:inline-flex}
+.danger-zone{background:#fdf1ec;border:1px solid #efc9ba!important;border-radius:12px;padding:20px 22px;margin-top:10px}
+.danger-zone h4{color:#7d2f18}
+.danger-field{display:block;font-size:13px;color:#5b2a1b;margin:0 0 12px}
+.danger-field input{display:block;width:100%;max-width:340px;margin-top:6px;padding:11px 13px;border:1px solid #e0b3a1;border-radius:8px;background:#fff;font:14px Arial,sans-serif;box-sizing:border-box}
+.danger-check{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:#5b2a1b;margin:0 0 16px;cursor:pointer}
+.danger-check input{flex:0 0 18px;width:18px;height:18px;margin:2px 0 0;padding:0}
+.danger-btn{background:#b8431f;color:#fff;border:0;border-radius:99px;padding:12px 24px;font:bold 14px Arial,sans-serif;cursor:pointer}
+.danger-btn:hover{background:#9c3718}

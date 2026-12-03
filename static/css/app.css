@@ -35,3 +35,10 @@ body.has-tabs{padding-bottom:76px}
 .logout-btn.in-more:hover{background:#f6e6df}
 .flash-messages{top:10px}
 }
+
+/* Footer links on every page: help is always one tap away */
+.legal-footer{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;padding:26px 16px 30px;font:12px Arial,sans-serif;color:#819087}
+.legal-footer a{color:#60746b;text-decoration:none}
+.legal-footer a:hover{text-decoration:underline}
+.legal-footer a:first-child{font-weight:bold;color:#a4452a}
+.site-footer .footer-links a{color:inherit}

@@ -2,6 +2,7 @@
 {% load static %}
 {% block title %}Wellspace — your wellbeing, in one place{% endblock %}
 {% block page_styles %}<link rel="stylesheet" href="{% static 'home/css/home.css' %}">{% endblock %}
+{% block footer %}{% endblock %}
 {% block content %}
 <header class="site-header shell">
   <a class="brand" href="{% url 'home' %}" aria-label="Wellspace home"><span class="brand-mark">w</span>wellspace</a>
@@ -96,5 +97,5 @@
   <section class="how shell" id="how-it-works"><div class="section-heading"><p class="eyebrow">THE WELLSPACE WAY</p><h2>A little care goes<br>a long way.</h2></div><div class="steps"><article><div class="step-number">01</div><div class="step-icon">♡</div><h3>Check in</h3><p>Tell us how you are feeling, in your own words. There is no wrong answer.</p></article><article><div class="step-number">02</div><div class="step-icon">⌁</div><h3>Find support</h3><p>Discover free and low-cost checkup options around you, tailored to what you need.</p></article><article><div class="step-number">03</div><div class="step-icon">☼</div><h3>Keep growing</h3><p>Build a gentle weekly habit with wellbeing check-ins and thoughtful insights.</p></article></div></section>
   {% endif %}
 </main>
-<footer class="site-footer shell"><a class="brand" href="{% url 'home' %}"><span class="brand-mark">w</span>wellspace</a><p>Here for your whole self.</p><p>© 2026 Wellspace</p></footer>
+<footer class="site-footer shell"><a class="brand" href="{% url 'home' %}"><span class="brand-mark">w</span>wellspace</a><p>Here for your whole self.</p><p class="footer-links"><a href="{% url 'help_now' %}">Need help now?</a> &middot; <a href="{% url 'privacy' %}">Privacy</a> &middot; <a href="{% url 'terms' %}">Terms</a></p><p>© 2026 Wellspace</p></footer>
 {% endblock %}

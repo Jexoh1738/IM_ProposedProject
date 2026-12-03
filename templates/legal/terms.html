@@ -1,0 +1,32 @@
+{% extends 'legal/legal_base.html' %}
+{% block title %}Terms of Use -- Wellspace{% endblock %}
+{% block eyebrow %}USING WELLSPACE{% endblock %}
+{% block heading %}Terms of Use{% endblock %}
+{% block legal_body %}
+<h2>What Wellspace is</h2>
+<p>Wellspace is a student wellbeing project. It helps you check in on how you are doing, find free health checkups and book a time. It is <strong>not a medical service</strong>. Your check-in results are not a diagnosis and cannot replace advice from a health professional.</p>
+<p><strong>It is not for emergencies.</strong> If you are in danger or thinking of harming yourself, go to <a href="{% url 'help_now' %}">Get help now</a> or call 911.</p>
+
+<h2>Your account</h2>
+<ul>
+  <li>Give accurate details and keep your password private. You are responsible for what happens under your account.</li>
+  <li>Tell us if you think someone else has used your account.</li>
+</ul>
+
+<h2>Using Wellspace fairly</h2>
+<ul>
+  <li>Book only appointments you intend to keep, and cancel if your plans change so someone else can use the time.</li>
+  <li>Do not try to break the service, or to look at or change other people's information.</li>
+  <li>We may pause or close accounts that misuse Wellspace.</li>
+</ul>
+
+<h2>Clinics and times</h2>
+<p>Clinic details and opening hours are shown as they were listed and can change. Booking a time records it in Wellspace but does not guarantee that a clinic can see you, so it is worth calling ahead. Free checkups depend on each clinic.</p>
+
+<h2>Your information</h2>
+<p>How we handle it is explained in the <a href="{% url 'privacy' %}">Privacy Notice</a>. You can delete your account at any time in Settings.</p>
+
+<h2>Changes and contact</h2>
+<p>We may update these terms and will change the date above when we do.{% if contact_email %} Questions? Write to <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.{% endif %}</p>
+<p class="legal-fineprint">These terms were written for a student project.</p>
+{% endblock %}

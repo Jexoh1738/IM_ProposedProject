@@ -1,0 +1,54 @@
+{% extends 'legal/legal_base.html' %}
+{% block title %}Privacy Notice -- Wellspace{% endblock %}
+{% block eyebrow %}YOUR INFORMATION{% endblock %}
+{% block heading %}Privacy Notice{% endblock %}
+{% block legal_body %}
+<div class="legal-summary">
+  <h2>The short version</h2>
+  <ul>
+    <li>Wellspace only stores what you give it: your account details, your weekly check-ins, your appointments and the clinics you save.</li>
+    <li>We do not sell your information, show ads, or use advertising or analytics trackers.</li>
+    <li>You can download everything we hold about you, or delete your account and all of its data, at any time in <a href="{% url 'user_settings' %}#privacy">Settings &rarr; Privacy &amp; data</a>.</li>
+  </ul>
+</div>
+
+<h2>What we collect</h2>
+<ul>
+  <li><strong>Your account:</strong> first name, last name and email address. Your password is stored in scrambled (hashed) form, so we cannot read it.</li>
+  <li><strong>Your weekly check-ins:</strong> your 1 to 5 ratings for mood, sleep and stress, whether you had physical pain or discomfort, and any note you choose to write. This is health-related information, so please share only what you are comfortable with.</li>
+  <li><strong>Your appointments:</strong> the clinic, the date and the time you booked.</li>
+  <li><strong>Your saved clinics and preferences:</strong> the places you bookmarked, your reminder settings, and the date you accepted this notice.</li>
+  <li><strong>Technical data:</strong> cookies that keep you signed in and protect your forms. Like most websites, the servers that run Wellspace may also keep standard logs, such as your IP address and the time of a visit, for security.</li>
+</ul>
+
+<h2>Why we use it</h2>
+<p>Only to run Wellspace: to show your check-in history and progress, to let you book and manage appointments, to remind you if you turned reminders on, and to keep your account secure. We do not use your check-in answers for advertising or sell them to anyone.</p>
+
+<h2>Who can see it</h2>
+<ul>
+  <li><strong>You.</strong></li>
+  <li><strong>The people who run Wellspace</strong>, who can access the database to keep the service working.</li>
+  <li><strong>Our database provider</strong>, which stores the data on our behalf.</li>
+  <li><strong>Clinics do not receive your check-in answers.</strong> Booking a time records it in Wellspace; clinics do not have direct access to your account.</li>
+  <li>The &ldquo;View on map&rdquo; link opens Google Maps. When you click it, you leave Wellspace and Google's own terms apply.</li>
+</ul>
+
+<h2>How long we keep it</h2>
+<p>For as long as you have an account. If you delete your account, your check-ins, appointments, saved clinics and preferences are removed from Wellspace immediately. Copies in the database provider's backups may take a little longer to expire.</p>
+
+<h2>Your choices and rights</h2>
+<ul>
+  <li><strong>See and download your data:</strong> Settings &rarr; Privacy &amp; data &rarr; Download my data.</li>
+  <li><strong>Correct your details:</strong> Settings &rarr; Personal details.</li>
+  <li><strong>Delete your data:</strong> Settings &rarr; Privacy &amp; data &rarr; Delete my account. This cannot be undone.</li>
+  <li><strong>Change your mind:</strong> you can stop at any time by deleting your account.</li>
+  <li><strong>Complaints:</strong> you may contact the National Privacy Commission of the Philippines (privacy.gov.ph).</li>
+</ul>
+
+<h2>If you are struggling</h2>
+<p>Wellspace is not a diagnosis and not an emergency service. If you need to talk to someone right now, see <a href="{% url 'help_now' %}">Get help now</a>.</p>
+
+<h2>Changes and contact</h2>
+<p>If we change how we handle your information, we will update this page and its date.{% if contact_email %} For privacy questions or requests, write to <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.{% endif %}</p>
+<p class="legal-fineprint">This notice was written for a student project. It describes how Wellspace works today.</p>
+{% endblock %}

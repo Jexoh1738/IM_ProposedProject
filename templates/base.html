@@ -16,6 +16,7 @@
     </div>
   {% endif %}
   {% block content %}{% endblock %}
+  {% block footer %}<footer class="legal-footer"><a href="{% url 'help_now' %}">Need help now?</a><span aria-hidden="true">&middot;</span><a href="{% url 'privacy' %}">Privacy</a><span aria-hidden="true">&middot;</span><a href="{% url 'terms' %}">Terms</a></footer>{% endblock %}
   {% if user.is_authenticated %}{% include 'partials/mobile_nav.html' %}{% endif %}
   <script src="{% static 'js/app.js' %}"></script>
   {% block page_scripts %}{% endblock %}

@@ -12,6 +12,7 @@ class RegistrationDatabaseTests(TestCase):
                 "last_name": "Student",
                 "email": "test.student@example.com",
                 "password": "safe-password-123",
+                "privacy_consent": "on",
             },
         )
 
@@ -26,7 +27,7 @@ class RegistrationPasswordRuleTests(TestCase):
     def register(self, password, first_name="Test"):
         return self.client.post(reverse("register"), {
             "first_name": first_name, "last_name": "Student",
-            "email": "rule.student@example.com", "password": password,
+            "email": "rule.student@example.com", "password": password, "privacy_consent": "on",
         })
 
     def test_weak_passwords_are_rejected(self):

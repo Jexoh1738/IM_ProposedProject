@@ -25,3 +25,14 @@
 .done-btn-outline{background:transparent;color:#18483e;border:1.5px solid #18483e}
 .done-btn-outline:hover{background:#18483e;color:#fffef5}
 @media(max-width:560px){.done-hero h1{font-size:34px}.done-card{padding:4px 18px}.done-answers{grid-template-columns:1fr}.done-answers dt{padding:14px 0 0;border:0}.done-answers dd{text-align:left;padding:4px 0 14px;max-width:none}.b1{width:260px;height:260px}}
+
+/* Support card after a very low week, and the quiet help link otherwise */
+.support-card{background:#fbe9e2;border:1.5px solid #e9b8a6;border-radius:16px;padding:22px 24px;margin:22px 0 4px;text-align:left}
+.support-card h2{font:normal 24px/1.2 Georgia,serif;color:#7d2f18;margin:0 0 8px}
+.support-card p{margin:0 0 16px;font-size:14px;line-height:1.65;color:#5b2a1b}
+.support-actions{display:flex;gap:10px;flex-wrap:wrap}
+.support-primary{background:#b8431f!important;color:#fff!important}
+.support-primary:hover{background:#9c3718!important}
+.support-secondary{background:#fffefa!important;color:#18483e!important;border:1.5px solid #18483e}
+.done-help{margin:22px 0 0;font-size:13px;color:#819087;text-align:center}
+.done-help a{color:#18483e;font-weight:bold}

@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from .models import Answer, Question, Survey, SurveyResponse
 from .progress import build_progress
+from .support import needs_support
 from .queries import checkin_history, checkins_with_reported_discomfort
 
 
@@ -72,7 +73,9 @@ def take_survey(request, survey_id):
 def survey_done(request, response_id):
     response = get_object_or_404(SurveyResponse, pk=response_id, user=request.user)
     answers = response.answers.select_related("question").order_by("question_id")
-    return render(request, "surveys/done.html", {"response": response, "answers": answers})
+    return render(request, "surveys/done.html", {
+        "response": response, "answers": answers, "needs_support": needs_support(answers),
+    })
 
 
 @login_required

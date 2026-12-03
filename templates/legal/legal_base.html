@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block body_class %}account-page legal-page{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'profile/css/profile.css' %}"><link rel="stylesheet" href="{% static 'legal/css/legal.css' %}">{% endblock %}
+{% block content %}
+{% include 'partials/account_header.html' with active='' %}
+<main class="legal-shell">
+  <p class="eyebrow">{% block eyebrow %}{% endblock %}</p>
+  <h1>{% block heading %}{% endblock %}</h1>
+  <p class="legal-updated">Last updated {{ updated }}</p>
+  {% block legal_body %}{% endblock %}
+</main>
+{% endblock %}

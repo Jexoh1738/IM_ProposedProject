@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Get help now -- Wellspace{% endblock %}
+{% block body_class %}account-page help-page{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'profile/css/profile.css' %}"><link rel="stylesheet" href="{% static 'help/css/help.css' %}">{% endblock %}
+{% block page_scripts %}<script src="{% static 'help/js/help.js' %}"></script>{% endblock %}
+{% block content %}
+{% include 'partials/account_header.html' with active='' %}
+<a class="quick-exit" href="https://www.google.com" rel="noopener noreferrer" title="Leave this page quickly (or press Esc twice)">Quick exit &times;</a>
+<main class="help-shell">
+  <p class="eyebrow">YOU ARE NOT ALONE</p>
+  <h1>Get help now.</h1>
+  <p class="help-lead">If you are having a hard time, there are people you can talk to right now, at any hour of the day.</p>
+
+  <section class="emergency-card" aria-labelledby="emergency-title">
+    <h2 id="emergency-title">In immediate danger, or thinking of ending your life?</h2>
+    <p>Call <strong>{{ emergency.display }}</strong>, the national emergency number, or go to the nearest hospital emergency room. You don't need an appointment, and you don't have to explain it perfectly.</p>
+    <a class="call-button call-button-emergency" href="tel:{{ emergency.tel }}">Call {{ emergency.display }}</a>
+  </section>
+
+  <h2 class="help-title">Talk to someone now</h2>
+  <p class="help-sub">These lines are answered by trained responders. If one is busy, try another.</p>
+  {% for h in helplines %}
+  <article class="line-card">
+    <div class="line-head"><h3>{{ h.name }}</h3><span class="line-badge">{{ h.badge }}</span></div>
+    <p>{{ h.about }}</p>
+    <ul class="line-numbers">
+      {% for n in h.numbers %}<li><a class="call-button" href="tel:{{ n.tel }}">{{ n.display }}</a><span>{{ n.label }}</span></li>{% endfor %}
+    </ul>
+    <p class="line-meta">Hours: {{ h.hours }}{% if h.website %} &middot; <a href="{{ h.website.url }}" target="_blank" rel="noopener noreferrer">{{ h.website.label }}</a>{% endif %}</p>
+  </article>
+  {% endfor %}
+  <p class="help-verified">Numbers last checked {{ last_verified }}. Some lines are toll-free; others may use your regular call or text rates. If a number does not connect, try another one or call {{ emergency.display }}.</p>
+
+  <h2 class="help-title">While you wait for an answer</h2>
+  <ul class="help-tips">
+    <li>Stay with someone you trust, or ask a friend, family member or classmate to sit with you while you call.</li>
+    <li>If you have anything you could use to hurt yourself, put it out of reach or ask someone else to hold it for you.</li>
+    <li>If waiting is not possible, call {{ emergency.display }} or go to a hospital emergency room.</li>
+  </ul>
+
+  <h2 class="help-title">Worried about someone else?</h2>
+  <ul class="help-tips">
+    <li>Ask them directly whether they are thinking about suicide. Asking does not put the idea in their head, and it is often a relief to be asked.</li>
+    <li>Listen more than you advise. You do not need perfect words.</li>
+    <li>Offer to stay with them while they call, or call together. If they are in immediate danger, call {{ emergency.display }}.</li>
+  </ul>
+
+  <h2 class="help-title">More support through Wellspace</h2>
+  <div class="help-links">
+    <a class="button" href="{% url 'facility_list' %}">Find free checkups</a>
+    <a class="button help-secondary" href="{% url 'appointment_book' %}">Book an appointment</a>
+  </div>
+  <p class="help-note">Wellspace is not an emergency service and does not replace professional care.</p>
+</main>
+{% endblock %}

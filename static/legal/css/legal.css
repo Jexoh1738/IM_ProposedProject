@@ -1,0 +1,12 @@
+.legal-shell{max-width:720px;margin:0 auto;padding:52px 24px 70px;color:#2b4a42}
+.legal-shell h1{font:normal 46px/1.02 Georgia,serif;letter-spacing:-1.8px;color:#18483e;margin:4px 0 6px}
+.legal-shell h2{font:normal 24px Georgia,serif;color:#18483e;margin:34px 0 10px}
+.legal-shell p,.legal-shell li{font-size:15px;line-height:1.7;color:#43584f}
+.legal-shell ul{padding-left:20px;margin:8px 0}
+.legal-shell li{margin:6px 0}
+.legal-shell a{color:#18483e;font-weight:bold}
+.legal-updated{font-size:12px!important;color:#819087!important;margin:0 0 24px}
+.legal-summary{background:#f6f1d4;border:1px solid #e3dca4;border-radius:14px;padding:6px 24px 14px}
+.legal-summary h2{margin-top:18px}
+.legal-fineprint{margin-top:36px;font-size:12px!important;color:#819087!important}
+@media(max-width:560px){.legal-shell{padding:34px 18px 56px}.legal-shell h1{font-size:36px}}

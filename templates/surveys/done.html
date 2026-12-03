@@ -23,6 +23,17 @@
     </dl>
   </section>
 
+  {% if needs_support %}
+  <section class="support-card" aria-labelledby="support-title">
+    <h2 id="support-title">This week sounds like it has been hard.</h2>
+    <p>Thank you for being honest. You do not have to handle this alone. Talking to someone can help, and there are people available right now.</p>
+    <div class="support-actions">
+      <a class="button support-primary" href="{% url 'help_now' %}">Get help now</a>
+      <a class="button support-secondary" href="{% url 'facility_list' %}">Find a free checkup</a>
+    </div>
+  </section>
+  {% endif %}
+
   <p class="done-note">This check-in is not a diagnosis. If something is worrying you, consider visiting a health facility or speaking with a professional.</p>
 
   <div class="done-actions" role="group" aria-label="Next steps">
@@ -30,5 +41,6 @@
     <a class="button done-btn done-btn-lime" href="{% url 'survey_history' %}">View my check-in history</a>
     <a class="button done-btn done-btn-outline" href="{% url 'profile' %}">Back to my profile</a>
   </div>
+  {% if not needs_support %}<p class="done-help">Need to talk to someone right now? <a href="{% url 'help_now' %}">Get help now</a></p>{% endif %}
 </main>
 {% endblock %}

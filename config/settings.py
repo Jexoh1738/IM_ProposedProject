@@ -169,3 +169,6 @@ if not DEBUG:
     if env_bool("BEHIND_PROXY"):
         # The host/proxy terminates HTTPS and tells Django through this header.
         SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# Shown in the Privacy Notice as the place to send privacy requests. Leave empty to hide the line.
+PRIVACY_CONTACT_EMAIL = os.getenv("PRIVACY_CONTACT_EMAIL", "")

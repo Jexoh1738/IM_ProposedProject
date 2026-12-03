@@ -50,3 +50,11 @@ Login attempts are limited to 5 wrong passwords per email and address in 15 minu
 
 ## Project layout
 `apps/` holds one app per area (`login`, `register`, `profile`, `user_settings`, `surveys`, `facilities`, `home`, `core`). `templates/` and `static/` are shared across apps. `docs/sql/` has the standalone SQL used for the database demo.
+
+## Privacy, terms and "Get help now"
+
+- **Privacy Notice** (`/privacy/`) and **Terms of Use** (`/terms/`) are public pages. Registration requires accepting them, and the time is stored on the person's `UserPreference` (`privacy_consent_at`). Set `PRIVACY_CONTACT_EMAIL` in `.env` to show a contact address on both pages. These texts were written for a student project and describe how the app works today. If you change what data the app collects, update them.
+- **Data control:** in Settings > Privacy & data, people can download their data as JSON and permanently delete their account (password required; administrator accounts are excluded and must be removed in `/admin/`).
+- **Get help now** (`/help/`) is public on purpose. The emergency and crisis numbers live in one file, `apps/home/helplines.py`. They were verified in December 2026. **Re-check them every few months** (official DOH/NCMH sources first) and update `LAST_VERIFIED`. A test fails if a displayed number and its dialled `tel:` number ever disagree.
+- After a very low check-in (mood 1, stress 5, or low mood with high stress), the result page shows a support card. The rule is in `apps/surveys/support.py`. It reads only the 1-5 ratings, never the free-text note.
+

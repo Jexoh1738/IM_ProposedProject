@@ -18,6 +18,7 @@ class UserPreference(models.Model):
     weekly_reminder = models.BooleanField(default=True, help_text="Remind me to do my weekly check-in")
     reminder_day = models.PositiveSmallIntegerField(choices=Weekday.choices, default=Weekday.MONDAY)
     appointment_reminders = models.BooleanField(default=True, help_text="Remind me about upcoming appointments")
+    privacy_consent_at = models.DateTimeField(null=True, blank=True, help_text="When the person accepted the Privacy Notice")
 
     def __str__(self):
         return f"Preferences for {self.user}"
