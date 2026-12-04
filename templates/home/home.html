@@ -31,6 +31,7 @@
       <a class="reminder-manage" href="{% url 'user_settings' %}#preferences">Change reminder preferences</a>
     </div>
     {% endif %}
+    {% if recommendation %}{% include 'partials/recommendation.html' %}{% endif %}
     <h2>What would you like to do?</h2>
     <div class="home-actions-grid">
       <a class="home-action-card" href="{% url 'survey_take' 1 %}"><span class="home-action-icon">♡</span><strong>Check in with myself</strong><span>Take a gentle weekly wellbeing check-in.</span><b>Start check-in →</b></a>

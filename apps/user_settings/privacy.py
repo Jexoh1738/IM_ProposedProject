@@ -42,10 +42,13 @@ def export_user_data(user):
         "appointments": [{
             "clinic": a.facility.name, "address": f"{a.facility.address}, {a.facility.city}",
             "date": _day(a.appointment_date), "time": a.appointment_time.strftime("%H:%M"),
+            "checkup_type": a.category.name if a.category else None,
+            "outcome": a.get_outcome_display() if a.outcome else "Not answered yet",
             "booked_at": _day(a.created_at),
-        } for a in user.appointments.select_related("facility")],
+        } for a in user.appointments.select_related("facility", "category")],
         "saved_places": [{"clinic": s.facility.name, "saved_at": _day(s.created_at)}
                          for s in user.saved_facilities.select_related("facility")],
-        "visits": [{"clinic": v.facility.name, "checkup_type": v.category.name, "date": _day(v.visited_at)}
+        "visits": [{"clinic": v.facility.name, "checkup_type": v.category.name, "date": _day(v.visited_at),
+                    "how_it_went": v.get_experience_display() if v.experience else None}
                    for v in user.visits.select_related("facility", "category")],
     }

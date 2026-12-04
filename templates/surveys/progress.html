@@ -43,6 +43,7 @@
           <text class="axis-label" x="{{ chart.label_x }}" y="{{ g.text_y }}" text-anchor="end">{{ g.value }}</text>
         {% endfor %}
         {% for w in chart.x_labels %}{% if w.show %}<text class="axis-label" x="{{ w.x }}" y="{{ chart.label_y }}" text-anchor="middle">{{ w.label }}</text>{% endif %}{% endfor %}
+        {% if chart.marker %}<line class="visit-line" x1="{{ chart.marker.x }}" x2="{{ chart.marker.x }}" y1="{{ chart.top }}" y2="{{ chart.bottom }}"/><text class="visit-label" x="{{ chart.marker.x }}" y="{{ chart.top|add:'-6' }}" text-anchor="middle">Checkup</text>{% endif %}
         {% for m in chart.metrics %}
           {% for seg in m.segments %}<polyline class="series-line" points="{{ seg }}" stroke="{{ m.color }}"{% if m.dash %} stroke-dasharray="{{ m.dash }}"{% endif %}/>{% endfor %}
           {% for p in m.points %}<circle class="series-dot" cx="{{ p.x }}" cy="{{ p.y }}" r="5" fill="{{ m.color }}"><title>{{ m.label }}: {{ p.value }} of 5 (week of {{ p.week }})</title></circle>{% endfor %}
@@ -55,6 +56,18 @@
       </ul>
       <p class="chart-scale">1 = low &middot; 5 = high. For stress, lower is calmer.</p>
     </figure>
+
+    {% if chart.since %}
+    <section class="since-card" aria-labelledby="since-title">
+      <h2 id="since-title">Since your checkup</h2>
+      <p>Your average ratings before and since your {{ chart.since.category }} visit at {{ chart.since.facility }} on {{ chart.since.date|date:"F j" }}
+         ({{ chart.since.n_before }} check-in{{ chart.since.n_before|pluralize }} before, {{ chart.since.n_after }} since).</p>
+      <ul>
+        {% for r in chart.since.rows %}<li><strong>{{ r.label }}</strong><span>{{ r.before }} &rarr; {{ r.after }}</span><em class="trend-{{ r.trend }}">{{ r.word|capfirst }}</em></li>{% endfor %}
+      </ul>
+      <p class="since-note">This only compares your own ratings. It cannot show whether the checkup caused any change.</p>
+    </section>
+    {% endif %}
 
     <details class="chart-table">
       <summary>View these numbers as a table</summary>

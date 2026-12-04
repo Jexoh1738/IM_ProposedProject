@@ -74,6 +74,7 @@ class ReminderTests(TestCase):
         self.quiet_checkin()
         self.appointment(date(2026, 12, 2), 9)
         self.assertEqual(self.texts(at(2026, 12, 2, 9, 30)), [])        # already started
+        Appointment.objects.update(outcome="attended")                 # answered, so no follow-up prompt either
         self.appointment(date(2026, 12, 9), 9)
         self.assertEqual(self.texts(at(2026, 12, 5)), [])               # a week away
 

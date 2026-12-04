@@ -5,6 +5,8 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
+from apps.facilities.models import CheckupVisit
+
 from .models import Answer, Question, Survey, SurveyResponse
 from .progress import build_progress
 from .support import needs_support
@@ -58,6 +60,15 @@ def take_survey(request, survey_id):
                 response, _ = SurveyResponse.objects.get_or_create(
                     user=request.user, survey=survey, week_start=week_start(timezone.localdate())
                 )
+                if response.visit_id is None:
+                    # A check-in within two weeks of a checkup is linked to it ("after your visit").
+                    today = timezone.localdate()
+                    recent_visit = CheckupVisit.objects.filter(
+                        user=request.user, visited_at__lte=today, visited_at__gte=today - timedelta(days=14)
+                    ).first()
+                    if recent_visit:
+                        response.visit = recent_visit
+                        response.save(update_fields=["visit"])
                 for q in questions:
                     Answer.objects.update_or_create(
                         response=response, question=q, defaults={"value": values[q.id]}

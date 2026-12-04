@@ -3,6 +3,10 @@ Numbers and chart geometry for the Progress page (mood / sleep / stress over the
 
 Kept free of any HTML so it can be tested directly. The template draws the SVG from these values.
 """
+from django.utils import timezone
+
+from apps.facilities.models import CheckupVisit
+
 from .queries import scale_answers
 
 WIDTH, HEIGHT = 640, 300
@@ -42,6 +46,46 @@ def _change_text(change, n_values):
     if change == 0:
         return "Same as your last check-in."
     return f"{'Up' if change > 0 else 'Down'} {abs(change)} from your last check-in."
+
+
+def _direction(delta, higher_is_better):
+    if delta == 0:
+        return "about the same", "steady"
+    word = f"{'up' if delta > 0 else 'down'} {abs(delta):.1f}"
+    return word, ("better" if (delta > 0) == higher_is_better else "worse")
+
+
+def _checkup_marker_and_summary(user, ids, responses, weeks, metrics):
+    """
+    Where the user's most recent checkup falls among the charted check-ins, and the average of each
+    rating before and since it. Only a comparison of the person's own numbers, never a claim of cause.
+    """
+    visit = CheckupVisit.objects.filter(user=user).select_related("facility", "category").first()
+    if visit is None or not ids:
+        return None, None
+    submitted = [timezone.localtime(responses[r].submitted_at).date() for r in ids]
+    before = [i for i, d in enumerate(submitted) if d < visit.visited_at]
+    after = [i for i, d in enumerate(submitted) if d >= visit.visited_at]
+    if not before or not after:
+        return None, None
+
+    marker = None
+    if after[0] == before[-1] + 1:
+        marker = {"x": round((weeks[before[-1]]["x"] + weeks[after[0]]["x"]) / 2, 1)}
+
+    rows = []
+    for m in metrics:
+        b = [m["values"][i] for i in before if m["values"][i] is not None]
+        a = [m["values"][i] for i in after if m["values"][i] is not None]
+        if not b or not a:
+            continue
+        avg_b, avg_a = sum(b) / len(b), sum(a) / len(a)
+        word, trend = _direction(round(avg_a - avg_b, 1), m["higher_is_better"])
+        rows.append({"label": m["label"], "before": round(avg_b, 1), "after": round(avg_a, 1),
+                     "word": word, "trend": trend})
+    since = {"facility": visit.facility.name, "category": visit.category.name, "date": visit.visited_at,
+             "rows": rows, "n_before": len(before), "n_after": len(after)} if rows else None
+    return marker, since
 
 
 def build_progress(user, limit=MAX_CHECKINS):
@@ -104,8 +148,11 @@ def build_progress(user, limit=MAX_CHECKINS):
         })
         result.append(m)
 
+    marker, since = _checkup_marker_and_summary(user, ids, responses, weeks, result)
+
     show_every_label = n <= 6
     return {
+        "marker": marker, "since": since, "top": PAD_TOP,
         "n": n, "metrics": result, "weeks": weeks,
         "table": [{"label": weeks[i]["label"], "values": [m["values"][i] for m in result]} for i in range(n)],
         "grid": [{"value": v, "y": round(_y(v), 1), "text_y": round(_y(v) + 4, 1)} for v in range(1, 6)],

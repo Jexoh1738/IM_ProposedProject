@@ -14,7 +14,7 @@ from django.views.decorators.http import require_POST
 from zoneinfo import ZoneInfo
 from apps.core.models import HealthCategory
 
-from .models import Appointment, Facility, SavedFacility
+from .models import Appointment, CheckupVisit, Facility, SavedFacility
 
 CLINIC_TIMEZONE = ZoneInfo("Asia/Manila")
 SLOT_MINUTES = 30
@@ -153,9 +153,11 @@ def appointment_book(request):
                                           appointment_time=chosen_time).exists():
                 messages.error(request, "You already have an appointment at that time. Please choose another time.")
                 return redirect(f"{reverse('appointment_book')}?facility={facility.pk}")
+            category_id = request.POST.get("category", "")
+            category = facility.categories.filter(pk=category_id).first() if category_id.isdigit() else None
             try:
                 with transaction.atomic():
-                    Appointment.objects.create(user=request.user, facility=facility,
+                    Appointment.objects.create(user=request.user, facility=facility, category=category,
                                                appointment_date=chosen_day, appointment_time=chosen_time)
             except IntegrityError:
                 messages.error(request, "That time was just booked. Please choose another available slot.")
@@ -167,8 +169,10 @@ def appointment_book(request):
     days = [{"value": day.isoformat(), "label": day.strftime("%A, %B %d").replace(" 0", " "),
              "times": [{"value": slot.isoformat(), "label": label} for slot, label in times]}
             for day, times in slots_by_day.items()]
+    preselect = request.GET.get("category", "")
     return render(request, "facilities/appointments.html", {
         "facilities": facilities, "selected_facility": facility, "days": days,
+        "preselect_category": int(preselect) if preselect.isdigit() else None,
         "appointments": request.user.appointments.select_related("facility").filter(appointment_date__gte=datetime.now(CLINIC_TIMEZONE).date()),
     })
 
@@ -184,9 +188,14 @@ def appointment_list(request):
     now = datetime.now(CLINIC_TIMEZONE)
     mine = request.user.appointments.select_related("facility")
     upcoming = _upcoming_filter(now)
+    mine = mine.select_related("category", "visit")
+    past = list(mine.exclude(upcoming).order_by("-appointment_date", "-appointment_time")[:20])
+    for a in past:
+        # a clinic's own checkup types, or every type if the clinic lists none, for the follow-up form
+        a.type_choices = list(a.facility.categories.all()) or list(HealthCategory.objects.order_by("name"))
     return render(request, "facilities/my_appointments.html", {
         "upcoming": mine.filter(upcoming).order_by("appointment_date", "appointment_time"),
-        "past": mine.exclude(upcoming).order_by("-appointment_date", "-appointment_time")[:20],
+        "past": past, "experiences": CheckupVisit.Experience.choices,
     })
 
 
@@ -202,6 +211,53 @@ def appointment_cancel(request, appointment_id):
     appointment.delete()
     messages.success(request, f"Your appointment at {name} was cancelled.")
     return redirect("appointment_list")
+
+
+@login_required
+@require_POST
+def appointment_outcome(request, appointment_id):
+    """After an appointment has passed: record that the person went (and how it went) or could not make it."""
+    now = datetime.now(CLINIC_TIMEZONE)
+    appointment = get_object_or_404(
+        request.user.appointments.select_related("facility", "category"), pk=appointment_id
+    )
+    back = redirect(f"{reverse('appointment_list')}#past")
+
+    if (appointment.appointment_date, appointment.appointment_time) > (now.date(), now.time()):
+        messages.error(request, "You can answer this once your appointment time has passed.")
+        return back
+    if appointment.outcome:
+        messages.info(request, "You have already answered this one.")
+        return back
+
+    choice = request.POST.get("outcome")
+    if choice == "missed":
+        appointment.outcome = Appointment.Outcome.MISSED
+        appointment.save(update_fields=["outcome"])
+        messages.success(request, "Thanks for letting us know. You can book another time whenever you are ready.")
+        return back
+    if choice != "attended":
+        messages.error(request, "Please choose whether you went.")
+        return back
+
+    allowed = list(appointment.facility.categories.all()) or list(HealthCategory.objects.all())
+    category = next((c for c in allowed if str(c.pk) == request.POST.get("category", "")), None) or appointment.category
+    if category is None:
+        messages.error(request, "Please choose the type of checkup you had.")
+        return back
+    experience = request.POST.get("experience", "")
+    if experience not in CheckupVisit.Experience.values:
+        experience = ""
+    with transaction.atomic():
+        CheckupVisit.objects.create(
+            user=request.user, facility=appointment.facility, category=category,
+            visited_at=appointment.appointment_date, appointment=appointment, experience=experience,
+        )
+        appointment.outcome = Appointment.Outcome.ATTENDED
+        appointment.category = category
+        appointment.save(update_fields=["outcome", "category"])
+    messages.success(request, "Thanks! Your visit has been saved. We'll link your next check-in to it.")
+    return back
 
 
 @login_required

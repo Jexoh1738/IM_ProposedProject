@@ -25,3 +25,25 @@
 .appt-past .appt-card{background:#f6f7f2;opacity:.85}
 .booking-empty .button{margin-top:14px}
 @media(max-width:600px){.appt-card{grid-template-columns:1fr;gap:10px}.appt-cancel{width:100%;padding:11px}}
+
+/* Type of checkup on the booking form */
+.booking-category{display:block;margin:16px 0 4px;font-size:13px;color:#4c6158}
+.booking-category small{color:#819087}
+.booking-category select{display:block;width:100%;margin-top:6px;padding:12px 14px;border:1px solid #cfdad1;border-radius:8px;background:#fff;color:#183832;font:14px Arial,sans-serif}
+
+/* Past appointments: did you go? */
+.appt-card-past .appt-where{display:flex;flex-direction:column;gap:4px;min-width:0}
+.appt-badge{align-self:flex-start;margin-top:4px;font-size:11px;font-weight:bold;letter-spacing:.6px;padding:4px 10px;border-radius:99px}
+.appt-badge-went{background:#dce88d;color:#18483e}
+.appt-badge-missed{background:#ece9e2;color:#6b7d74}
+.appt-followup{margin-top:8px;font-size:13px}
+.appt-followup summary{cursor:pointer;font-weight:bold;color:#18483e}
+.followup-form{margin-top:12px;padding:16px;background:#f3f6f1;border:1px solid #dbe3db;border-radius:12px;display:grid;gap:14px}
+.followup-form fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+.followup-form legend{font-weight:bold;color:#18483e;margin-bottom:6px;padding:0}
+.followup-form label{display:block;font-size:13px;color:#4c6158}
+.followup-form fieldset label{display:flex;gap:8px;align-items:center;font-size:14px}
+.followup-details{display:grid;gap:12px}
+.followup-details[hidden]{display:none}
+.followup-details select{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid #cfdad1;border-radius:8px;background:#fff;font:14px Arial,sans-serif;color:#183832}
+.followup-save{justify-self:start;padding:11px 22px}

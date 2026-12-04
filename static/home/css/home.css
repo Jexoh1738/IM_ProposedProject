@@ -41,3 +41,24 @@
 .reminder-manage{justify-self:start;font-size:12px;color:#819087;text-decoration:none}
 .reminder-manage:hover{text-decoration:underline;color:#18483e}
 @media(max-width:600px){.reminder{flex-wrap:wrap}.reminder p{flex-basis:calc(100% - 52px)}.reminder-action{margin-left:48px}}
+
+/* Recommended for you */
+.recommendation{max-width:720px;margin:-8px 0 42px;background:#fffefa;border:1px solid #dbe3db;border-left:5px solid #d97859;border-radius:14px;padding:22px 24px}
+.rec-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rec-head .eyebrow{margin:0}
+.rec-head form{margin:0}
+.rec-dismiss{background:none;border:0;padding:4px 0;cursor:pointer;font:12px Arial,sans-serif;color:#819087}
+.rec-dismiss:hover{color:#18483e;text-decoration:underline}
+.recommendation h2{font:normal 26px/1.2 Georgia,serif;color:#18483e;margin:10px 0 8px}
+.rec-reason{margin:0 0 16px;font-size:14px;line-height:1.65;color:#43584f}
+.rec-clinics{list-style:none;margin:0 0 14px;padding:0}
+.rec-clinics li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid #e8eee7}
+.rec-clinics li>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rec-clinics strong{font-size:15px;color:#18483e}
+.rec-clinics span{font-size:12px;color:#819087}
+.rec-book{padding:9px 20px;font-size:13px;white-space:nowrap}
+.rec-none{display:block!important;font-size:13px;color:#60746b}
+.rec-none a,.rec-help a{color:#18483e;font-weight:bold}
+.rec-help{margin:0 0 8px;font-size:13px;color:#60746b}
+.rec-note{margin:0;font-size:11px;color:#819087}
+@media(max-width:600px){.recommendation{padding:18px}.rec-clinics li{flex-wrap:wrap}}

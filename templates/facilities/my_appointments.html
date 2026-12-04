@@ -2,6 +2,7 @@
 {% load static %}
 {% block title %}My appointments — Wellspace{% endblock %}
 {% block page_styles %}<link rel="stylesheet" href="{% static 'facilities/css/appointments.css' %}">{% endblock %}
+{% block page_scripts %}<script src="{% static 'facilities/js/followup.js' %}"></script>{% endblock %}
 {% block content %}
 <header class="site-header shell">
   <a class="brand" href="{% url 'home' %}"><span class="brand-mark">w</span>wellspace</a>
@@ -28,12 +29,42 @@
   </section>
 
   {% if past %}
-  <section class="appt-section appt-past" aria-labelledby="past-heading">
+  <section class="appt-section appt-past" id="past" aria-labelledby="past-heading">
     <h2 id="past-heading">Past</h2>
     {% for a in past %}
-      <article class="appt-card">
+      <article class="appt-card appt-card-past">
         <div class="appt-when"><strong>{{ a.appointment_date|date:"D, M j, Y" }}</strong><span>{{ a.appointment_time|time:"g:i A" }}</span></div>
-        <div class="appt-where"><strong>{{ a.facility.name }}</strong><small>{{ a.facility.city }}</small></div>
+        <div class="appt-where">
+          <strong>{{ a.facility.name }}</strong>
+          <small>{{ a.facility.city }}{% if a.category %} &middot; {{ a.category.name }}{% endif %}</small>
+          {% if a.outcome == 'attended' %}
+            <span class="appt-badge appt-badge-went">Visited{% if a.visit.experience %} &middot; {{ a.visit.get_experience_display }}{% endif %}</span>
+          {% elif a.outcome == 'missed' %}
+            <span class="appt-badge appt-badge-missed">Didn't go</span>
+          {% else %}
+            <details class="appt-followup">
+              <summary>Did you go? Tell us how it went</summary>
+              <form method="post" action="{% url 'appointment_outcome' a.id %}" class="followup-form">{% csrf_token %}
+                <fieldset><legend>Did you go to this appointment?</legend>
+                  <label><input type="radio" name="outcome" value="attended" checked> Yes, I went</label>
+                  <label><input type="radio" name="outcome" value="missed"> No, I couldn't make it</label>
+                </fieldset>
+                <div class="followup-details">
+                  <label>Type of checkup
+                    <select name="category" required>
+                      {% if not a.category %}<option value="">Choose one</option>{% endif %}
+                      {% for c in a.type_choices %}<option value="{{ c.id }}"{% if c.id == a.category_id %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+                    </select>
+                  </label>
+                  <label>How did it go? <small>(optional)</small>
+                    <select name="experience"><option value="">Skip</option>{% for value, label in experiences %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+                  </label>
+                </div>
+                <button class="button followup-save" type="submit">Save</button>
+              </form>
+            </details>
+          {% endif %}
+        </div>
       </article>
     {% endfor %}
   </section>

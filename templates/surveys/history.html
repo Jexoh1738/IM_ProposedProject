@@ -28,6 +28,7 @@
         <div class="facility-head">
           <h2>Week of {{ response.week_start|date:"M j, Y" }}</h2>
           {% if response.id in flagged_ids %}<span class="flag-badge">REPORTED DISCOMFORT</span>{% endif %}
+          {% if response.visit %}<span class="visit-badge">AFTER YOUR VISIT &middot; {{ response.visit.facility.name }}</span>{% endif %}
         </div>
         <p class="facility-address">{{ response.survey.title }} &middot; submitted {{ response.submitted_at|date:"M j, Y" }}</p>
         <dl class="history-answers">

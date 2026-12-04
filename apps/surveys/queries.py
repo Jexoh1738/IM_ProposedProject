@@ -8,7 +8,7 @@ def answers_with_details(user):
     return (
         Answer.objects
         .filter(response__user=user)
-        .select_related("question", "response__survey")
+        .select_related("question", "response__survey", "response__visit__facility")
         .order_by("-response__week_start", "response_id", "question_id")
     )
 

@@ -51,4 +51,15 @@ def home_reminders(user, now=None):
                         f"{soonest.appointment_time.strftime('%I:%M %p').lstrip('0')}, {soonest.facility.name}.",
                 "icon": "\u25a6", "action": "View appointments", "url": reverse("appointment_book"),
             })
+
+        # Follow-up: an appointment from the last two weeks that the person has not answered yet.
+        waiting = user.appointments.select_related("facility").filter(
+            outcome="", appointment_date__lt=today, appointment_date__gte=today - timedelta(days=14),
+        ).order_by("-appointment_date", "-appointment_time").first()
+        if waiting:
+            reminders.append({
+                "text": f"How was your appointment at {waiting.facility.name} on "
+                        f"{waiting.appointment_date:%B} {waiting.appointment_date.day}? Let us know if you went.",
+                "icon": "\u2713", "action": "Answer", "url": reverse("appointment_list") + "#past",
+            })
     return reminders

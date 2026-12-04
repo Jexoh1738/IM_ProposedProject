@@ -6,10 +6,26 @@ from apps.core.compat import check_constraint
 
 # Create your models here.
 class CheckupVisit(models.Model):
+    """A checkup the person actually attended (created when they confirm an appointment)."""
+
+    class Experience(models.TextChoices):
+        GOOD = "good", "It helped"
+        OKAY = "okay", "It was okay"
+        POOR = "poor", "It wasn't helpful"
+
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="visits")
     facility = models.ForeignKey("facilities.Facility", on_delete=models.PROTECT, related_name="visits")
     category = models.ForeignKey("core.HealthCategory", on_delete=models.PROTECT, related_name="visits")
     visited_at = models.DateField()
+    appointment = models.OneToOneField("facilities.Appointment", null=True, blank=True,
+                                       on_delete=models.SET_NULL, related_name="visit")
+    experience = models.CharField(max_length=10, choices=Experience.choices, blank=True)
+
+    class Meta:
+        ordering = ("-visited_at", "-id")
+
+    def __str__(self):
+        return f"{self.user} visited {self.facility} on {self.visited_at}"
 
 class Facility(models.Model):
     alternative_of = models.ForeignKey(
@@ -41,11 +57,19 @@ class Facility(models.Model):
 
 
 class Appointment(models.Model):
+    class Outcome(models.TextChoices):
+        PENDING = "", "Not answered yet"
+        ATTENDED = "attended", "Went"
+        MISSED = "missed", "Didn't go"
+
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="appointments")
     facility = models.ForeignKey(Facility, on_delete=models.PROTECT, related_name="appointments")
+    category = models.ForeignKey("core.HealthCategory", null=True, blank=True, on_delete=models.SET_NULL,
+                                 related_name="appointments", help_text="Type of checkup the person chose")
     appointment_date = models.DateField()
     appointment_time = models.TimeField()
     created_at = models.DateTimeField(auto_now_add=True)
+    outcome = models.CharField(max_length=10, choices=Outcome.choices, blank=True, default="")
 
     class Meta:
         ordering = ("appointment_date", "appointment_time")

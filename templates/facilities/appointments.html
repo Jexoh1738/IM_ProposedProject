@@ -25,7 +25,8 @@
     <form method="post" class="booking-form">{% csrf_token %}<input type="hidden" name="facility" value="{{ selected_facility.id }}">
       <div class="booking-fields"><label for="day-choice">Available day<select id="day-choice" name="day" required><option value="">Choose a day</option>{% for day in days %}<option value="{{ day.value }}">{{ day.label }}</option>{% endfor %}</select></label>
       <label for="time-choice">Available time<select id="time-choice" name="time" required disabled><option value="">Choose a day first</option></select></label></div>
-      <button class="button booking-submit" type="submit">Book this appointment <span>→</span></button>
+      {% if selected_facility.categories.all %}<label class="booking-category" for="category-choice">Type of checkup <small>(optional)</small><select id="category-choice" name="category"><option value="">Not sure yet</option>{% for c in selected_facility.categories.all %}<option value="{{ c.id }}"{% if c.id == preselect_category %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>{% endif %}
+    <button class="button booking-submit" type="submit">Book this appointment <span>→</span></button>
     </form>
     {{ days|json_script:"available-days" }}
     {% else %}<p class="no-slots">No upcoming times are available for this clinic. Contact the clinic to ask about its schedule.</p>{% endif %}

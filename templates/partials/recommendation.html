@@ -1,0 +1,21 @@
+{# "Recommended for you" card. Needs `recommendation` (see apps/home/recommendations.py). #}
+<section class="recommendation" aria-labelledby="rec-title">
+  <div class="rec-head">
+    <p class="eyebrow">RECOMMENDED FOR YOU</p>
+    <form method="post" action="{% url 'dismiss_recommendation' %}">{% csrf_token %}<button type="submit" class="rec-dismiss">Not now</button></form>
+  </div>
+  <h2 id="rec-title">{{ recommendation.title }}</h2>
+  <p class="rec-reason">{{ recommendation.reason }}</p>
+  <ul class="rec-clinics">
+    {% for c in recommendation.clinics %}
+    <li>
+      <div><strong>{{ c.facility.name }}</strong><span>{{ c.facility.city }} &middot; {% if c.next_label %}Next: {{ c.next_label }}{% else %}No open times right now, call ahead{% endif %}</span></div>
+      <a class="button rec-book" href="{% url 'appointment_book' %}?facility={{ c.facility.pk }}&amp;category={{ c.category_id }}">Book</a>
+    </li>
+    {% empty %}
+    <li class="rec-none">No clinic is listed for this yet. <a href="{% url 'facility_list' %}">Browse all free checkups &rarr;</a></li>
+    {% endfor %}
+  </ul>
+  {% if recommendation.kind == 'mental' %}<p class="rec-help">Need to talk to someone right now? <a href="{% url 'help_now' %}">Get help now</a></p>{% endif %}
+  <p class="rec-note">Suggestions come from your recent check-ins. They are not a diagnosis.</p>
+</section>
